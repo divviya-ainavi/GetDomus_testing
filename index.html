@@ -1,0 +1,2093 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>GetDomus — Fractional Property Investment Platform</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          coral:  { 50:'#FFF4F1', 100:'#FFE6DF', 200:'#FFC9BA', 300:'#FFA68D', 400:'#FF7A5C', 500:'#FF4438', 600:'#E5342B', 700:'#B82820', 800:'#8C1E18' },
+          navy:   { 700:'#16223C', 800:'#0F1A2E', 900:'#0A1322' },
+          cream:  '#FDEEE8',
+          paper:  '#FFF8F4',
+          ink:    '#0F1A2E',
+        },
+        fontFamily: {
+          display: ['Fraunces','serif'],
+          sans: ['Inter','ui-sans-serif','system-ui'],
+        },
+        boxShadow: {
+          card: '0 1px 2px rgba(15,26,46,.06), 0 8px 24px -8px rgba(15,26,46,.10)',
+          pop:  '0 12px 40px -8px rgba(255,68,56,.35)',
+        }
+      }
+    }
+  }
+</script>
+<style>
+  html,body{font-family:Inter,system-ui,sans-serif;color:#0F1A2E;background:#FDEEE8}
+  .font-display{font-family:Fraunces,serif;letter-spacing:-0.01em}
+  .brand-grad{background:linear-gradient(135deg,#FF4438 0%,#E5342B 60%,#B82820 100%)}
+  .glass{backdrop-filter:saturate(140%) blur(8px);background:rgba(255,255,255,.78)}
+  .ring-soft{box-shadow:0 0 0 1px rgba(15,26,46,.08), 0 1px 2px rgba(15,26,46,.05)}
+  .chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:9999px;font-size:11px;font-weight:600;letter-spacing:.02em}
+  .pulse-dot{width:8px;height:8px;border-radius:99px;background:#22c55e;box-shadow:0 0 0 0 rgba(34,197,94,.6);animation:p 1.6s infinite}
+  @keyframes p{0%{box-shadow:0 0 0 0 rgba(34,197,94,.6)}70%{box-shadow:0 0 0 8px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+  .view{display:none;animation:fadein .25s ease}
+  .view.active{display:block}
+  @keyframes fadein{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  .nav-link{position:relative}
+  .nav-link.active{color:#FF4438}
+  .nav-link.active::after{content:'';position:absolute;left:0;right:0;bottom:-22px;height:2px;background:#FF4438;border-radius:2px}
+  .stat-card{background:#fff;border-radius:14px;padding:16px;border:1px solid rgba(15,26,46,.06)}
+  .table th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#64748b;font-weight:600;padding:10px 14px;text-align:left}
+  .table td{padding:14px;border-top:1px solid rgba(15,26,46,.06);font-size:14px}
+  .step-dot{width:28px;height:28px;border-radius:99px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+  .step-dot.done{background:#22c55e;color:#fff}
+  .step-dot.active{background:#FF4438;color:#fff}
+  .step-dot.todo{background:#fff;color:#94a3b8;border:1px solid #e2e8f0}
+  .progress-line{height:2px;flex:1;background:#e2e8f0;border-radius:2px;overflow:hidden}
+  .progress-line .fill{display:block;height:100%;background:#22c55e}
+  .toggle{position:relative;width:38px;height:22px;background:#e2e8f0;border-radius:99px;cursor:pointer;transition:.15s}
+  .toggle.on{background:#FF4438}
+  .toggle::after{content:'';position:absolute;top:2px;left:2px;width:18px;height:18px;background:#fff;border-radius:99px;transition:.15s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+  .toggle.on::after{transform:translateX(16px)}
+  .ticker{display:flex;gap:32px;animation:scroll 40s linear infinite}
+  @keyframes scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  .grid-bg{background-image:radial-gradient(rgba(15,26,46,.06) 1px,transparent 1px);background-size:18px 18px}
+  ::selection{background:#FF4438;color:#fff}
+  /* tiny sparkline */
+  .spark{height:36px;width:100%}
+  details > summary{list-style:none;cursor:pointer}
+  details > summary::-webkit-details-marker{display:none}
+
+  /* property art tiles - reliable SVG-based, no network */
+  .prop-art{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--c1),var(--c2));display:flex;align-items:flex-end;justify-content:center}
+  .prop-art::before{content:'';position:absolute;inset:0;background-image:radial-gradient(circle at 30% 20%,rgba(255,255,255,.18),transparent 50%),radial-gradient(circle at 80% 30%,rgba(255,255,255,.08),transparent 40%)}
+  .prop-art .skyline{position:relative;width:100%;height:65%;display:block}
+  .prop-art .badge{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.45);color:#fff;font-size:10px;padding:3px 8px;border-radius:4px;font-weight:600;letter-spacing:.04em;backdrop-filter:blur(4px)}
+  .prop-art .name{position:absolute;bottom:12px;left:14px;right:14px;color:#fff;font-family:Fraunces,serif;font-size:17px;font-weight:600;letter-spacing:-.01em;text-shadow:0 2px 8px rgba(0,0,0,.4)}
+  /* per-property colors */
+  .art-hayes  {--c1:#FF7A5C;--c2:#B82820}
+  .art-batt   {--c1:#16223C;--c2:#0A1322}
+  .art-shard  {--c1:#1E293B;--c2:#0F172A}
+  .art-oak    {--c1:#7C3AED;--c2:#4C1D95}
+  .art-brind  {--c1:#0EA5E9;--c2:#075985}
+  .art-royal  {--c1:#059669;--c2:#064E3B}
+  .art-sm{height:200px}
+  .art-md{height:208px}
+  .art-lg{height:420px}
+  .art-tiny{height:56px;width:56px;border-radius:8px}
+  .art-thumb{height:128px}
+  .art-hero{height:224px}
+  .art-listing-mini{height:128px}
+
+  /* hide scrollbar on inline ticker */
+  .ticker-wrap{overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+</style>
+</head>
+<body class="min-h-screen">
+
+<!-- ============= PUBLIC NAV (logged-out) ============= -->
+<header id="nav-public" class="bg-navy-800 text-white">
+  <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+    <div class="flex items-center gap-10">
+      <button onclick="go('landing')" class="flex items-center gap-2">
+        <span class="font-display text-2xl leading-none">
+          <span class="text-coral-500">Get</span><span class="text-white">Domus</span>
+        </span>
+        <span class="chip bg-coral-500/15 text-coral-300 border border-coral-500/20">BETA</span>
+      </button>
+      <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-white/80">
+        <a class="hover:text-white cursor-pointer" onclick="go('landing')">How it works</a>
+        <a class="hover:text-white cursor-pointer" onclick="go('landing')">Properties</a>
+        <a class="hover:text-white cursor-pointer" onclick="go('landing')">Pricing</a>
+        <a class="hover:text-white cursor-pointer" onclick="go('landing')">About</a>
+        <a class="hover:text-white cursor-pointer" onclick="go('landing')">FAQs</a>
+      </nav>
+    </div>
+    <div class="flex items-center gap-3 text-sm">
+      <button onclick="go('login')" class="text-white/80 hover:text-white px-3 py-2">Sign in</button>
+      <button onclick="go('register')" class="brand-grad text-white px-4 py-2 rounded-lg font-semibold shadow-pop">Get started</button>
+    </div>
+  </div>
+</header>
+
+<!-- ============= PRIVATE NAV (logged-in) ============= -->
+<header id="nav-private" class="bg-navy-800 text-white" style="display:none">
+  <!-- price ticker -->
+  <div class="ticker-wrap border-b border-white/10">
+    <div class="ticker py-2 text-xs whitespace-nowrap">
+      <span>🟢 <b>HAYE-01</b> Hayes Village £52.30 +0.41%</span>
+      <span>🟢 <b>SHRD-04</b> The Shard Residences £108.10 +1.22%</span>
+      <span>🔴 <b>OAK-12</b> Oakwood Place £49.10 -0.18%</span>
+      <span>🟢 <b>BAT-22</b> Battersea Power £74.55 +0.62%</span>
+      <span>🟢 <b>HAYE-01</b> Hayes Village £52.30 +0.41%</span>
+      <span>🟢 <b>SHRD-04</b> The Shard Residences £108.10 +1.22%</span>
+      <span>🔴 <b>OAK-12</b> Oakwood Place £49.10 -0.18%</span>
+      <span>🟢 <b>BAT-22</b> Battersea Power £74.55 +0.62%</span>
+    </div>
+  </div>
+
+  <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+    <div class="flex items-center gap-10">
+      <button onclick="go('home')" class="flex items-center gap-2">
+        <span class="font-display text-2xl leading-none">
+          <span class="text-coral-500">Get</span><span class="text-white">Domus</span>
+        </span>
+        <span class="chip bg-coral-500/15 text-coral-300 border border-coral-500/20">BETA</span>
+      </button>
+      <nav class="hidden md:flex items-center gap-8 text-sm font-medium">
+        <a class="nav-link active" data-nav="home" onclick="go('home')">Home</a>
+        <a class="nav-link" data-nav="properties" onclick="go('properties')">Properties</a>
+        <a class="nav-link" data-nav="market" onclick="go('market')">Marketplace</a>
+        <a class="nav-link" data-nav="portfolio" onclick="go('portfolio')">Portfolio</a>
+        <a class="nav-link" data-nav="kyc" onclick="go('kyc')">KYC</a>
+      </nav>
+    </div>
+    <div class="flex items-center gap-3">
+      <button onclick="go('admin')" class="hidden md:inline text-xs text-white/60 hover:text-white">Admin</button>
+      <div class="flex items-center gap-2 pl-3 border-l border-white/10">
+        <div class="w-8 h-8 rounded-full bg-gradient-to-br from-coral-400 to-coral-600 flex items-center justify-center text-xs font-bold">DS</div>
+        <div class="hidden md:block text-xs leading-tight">
+          <div class="font-semibold">Divya Shah</div>
+          <div class="text-white/50">£3,820.50 · 6 holdings</div>
+        </div>
+        <button onclick="logout()" title="Sign out" class="ml-2 text-white/40 hover:text-white text-xs">↪</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<!-- =================================================== PUBLIC LANDING (logged-out) =================================================== -->
+<section id="view-landing" class="view active">
+
+  <!-- HERO -->
+  <div class="relative overflow-hidden bg-navy-800 text-white">
+    <div class="absolute inset-0 grid-bg opacity-15"></div>
+    <div class="absolute -top-40 -right-40 w-[600px] h-[600px] rounded-full" style="background:radial-gradient(circle,rgba(255,68,56,.35),transparent 60%)"></div>
+    <div class="absolute -bottom-32 -left-32 w-[500px] h-[500px] rounded-full" style="background:radial-gradient(circle,rgba(255,68,56,.18),transparent 60%)"></div>
+
+    <div class="relative max-w-7xl mx-auto px-6 pt-20 pb-28 grid grid-cols-12 gap-10 items-center">
+      <div class="col-span-12 lg:col-span-7">
+        <span class="chip bg-white/10 text-white border border-white/15">⚡ FCA tokenisation framework — 14 Oct 2025</span>
+        <h1 class="font-display text-6xl md:text-7xl mt-6 leading-[1.02]">
+          Own UK property<br>
+          from <span class="text-coral-400">£50.</span>
+        </h1>
+        <p class="mt-6 text-lg text-white/70 max-w-xl">
+          Fractional ownership of vetted UK residential property. Daily rental income paid to your wallet. Buy and sell 24/7 on our regulated secondary marketplace.
+        </p>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <button onclick="go('register')" class="brand-grad px-7 py-4 rounded-xl font-semibold shadow-pop text-lg">Start investing →</button>
+          <button onclick="go('register')" class="bg-white/10 hover:bg-white/15 px-7 py-4 rounded-xl font-semibold border border-white/15 text-lg">Browse properties</button>
+        </div>
+        <div class="mt-10 flex items-center gap-8 text-xs text-white/60">
+          <div><span class="font-display text-2xl text-white block">2,517</span>investors</div>
+          <div><span class="font-display text-2xl text-white block">£4.12M</span>under management</div>
+          <div><span class="font-display text-2xl text-white block">12</span>live properties</div>
+          <div><span class="font-display text-2xl text-white block">7.21%</span>avg yield</div>
+        </div>
+      </div>
+
+      <!-- mock card preview -->
+      <div class="col-span-12 lg:col-span-5">
+        <div class="relative">
+          <div class="absolute -inset-4 brand-grad rounded-3xl opacity-30 blur-2xl"></div>
+          <div class="relative bg-white text-ink rounded-2xl shadow-2xl overflow-hidden">
+            <div class="prop-art art-hayes w-full h-56"><span class="badge">LIVE</span><svg class="skyline" viewBox="0 0 400 180" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYEnd meet">
+    <g fill="rgba(0,0,0,.35)">
+      <rect x="20"  y="80"  width="55"  height="100"/>
+      <rect x="80"  y="50"  width="70"  height="130"/>
+      <rect x="155" y="30"  width="80"  height="150"/>
+      <rect x="240" y="60"  width="60"  height="120"/>
+      <rect x="305" y="90"  width="75"  height="90"/>
+    </g>
+    <g fill="rgba(255,220,180,.55)">
+      <rect x="92"  y="65"  width="6" height="6"/><rect x="105" y="65"  width="6" height="6"/><rect x="118" y="65"  width="6" height="6"/>
+      <rect x="92"  y="85"  width="6" height="6"/><rect x="118" y="85"  width="6" height="6"/>
+      <rect x="92"  y="105" width="6" height="6"/><rect x="105" y="105" width="6" height="6"/>
+      <rect x="170" y="50"  width="7" height="7"/><rect x="187" y="50"  width="7" height="7"/><rect x="204" y="50"  width="7" height="7"/>
+      <rect x="170" y="70"  width="7" height="7"/><rect x="204" y="70"  width="7" height="7"/>
+      <rect x="170" y="90"  width="7" height="7"/><rect x="187" y="90"  width="7" height="7"/>
+      <rect x="170" y="110" width="7" height="7"/><rect x="187" y="110" width="7" height="7"/><rect x="204" y="110" width="7" height="7"/>
+      <rect x="252" y="78"  width="6" height="6"/><rect x="266" y="78"  width="6" height="6"/><rect x="280" y="78"  width="6" height="6"/>
+      <rect x="252" y="98"  width="6" height="6"/><rect x="280" y="98"  width="6" height="6"/>
+    </g>
+  </svg><span class="name">Hayes Village</span></div>
+            <div class="p-5">
+              <div class="flex items-center justify-between">
+                <div>
+                  <div class="font-display text-xl">Hayes Village</div>
+                  <div class="text-xs text-slate-500">Hayes UB3 · 1-bed apt</div>
+                </div>
+                <span class="chip bg-emerald-50 text-emerald-700"><span class="pulse-dot"></span>73% sold</span>
+              </div>
+              <div class="grid grid-cols-3 gap-2 mt-4 text-center">
+                <div class="bg-cream/60 rounded-lg py-2"><div class="text-[10px] text-slate-500 uppercase">Token</div><div class="font-display text-coral-500">£50</div></div>
+                <div class="bg-cream/60 rounded-lg py-2"><div class="text-[10px] text-slate-500 uppercase">Yield</div><div class="font-display">6.4%</div></div>
+                <div class="bg-cream/60 rounded-lg py-2"><div class="text-[10px] text-slate-500 uppercase">Annual</div><div class="font-display">9.9%</div></div>
+              </div>
+              <button onclick="go('register')" class="w-full mt-4 brand-grad text-white py-3 rounded-lg font-semibold">Buy tokens →</button>
+            </div>
+          </div>
+          <!-- floating sub-card -->
+          <div class="absolute -bottom-6 -left-6 bg-white text-ink rounded-xl shadow-xl p-4 hidden md:block ring-soft">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600">£</div>
+              <div><div class="text-xs text-slate-500">Daily rent paid</div><div class="font-display text-lg">£0.18</div></div>
+            </div>
+          </div>
+          <div class="absolute -top-4 -right-4 bg-white text-ink rounded-xl shadow-xl p-4 hidden md:block ring-soft">
+            <div class="text-[10px] text-slate-500 uppercase">Settled</div>
+            <div class="font-mono text-xs text-emerald-600">2.4s ✓</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- price ticker bottom of hero -->
+    <div class="ticker-wrap border-t border-white/10 bg-navy-900/40">
+      <div class="ticker py-3 text-xs whitespace-nowrap text-white/70">
+        <span>🟢 <b class="text-white">HAYE-01</b> Hayes Village £52.30 <span class="text-emerald-400">+0.41%</span></span>
+        <span>🟢 <b class="text-white">SHRD-04</b> The Shard Residences £108.10 <span class="text-emerald-400">+1.22%</span></span>
+        <span>🔴 <b class="text-white">OAK-12</b> Oakwood Place £49.10 <span class="text-rose-400">-0.18%</span></span>
+        <span>🟢 <b class="text-white">BAT-22</b> Battersea Power £74.55 <span class="text-emerald-400">+0.62%</span></span>
+        <span>🟢 <b class="text-white">BRD-09</b> Brindleyplace £42.20 <span class="text-emerald-400">+0.34%</span></span>
+        <span>🟢 <b class="text-white">RW-15</b> Royal Wharf £61.40 <span class="text-emerald-400">+0.21%</span></span>
+        <span>🟢 <b class="text-white">HAYE-01</b> Hayes Village £52.30 <span class="text-emerald-400">+0.41%</span></span>
+        <span>🟢 <b class="text-white">SHRD-04</b> The Shard Residences £108.10 <span class="text-emerald-400">+1.22%</span></span>
+        <span>🔴 <b class="text-white">OAK-12</b> Oakwood Place £49.10 <span class="text-rose-400">-0.18%</span></span>
+        <span>🟢 <b class="text-white">BAT-22</b> Battersea Power £74.55 <span class="text-emerald-400">+0.62%</span></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- TRUST LOGOS -->
+  <div class="bg-paper py-10 border-b border-slate-200/60">
+    <div class="max-w-7xl mx-auto px-6 text-center">
+      <div class="text-xs uppercase tracking-widest text-slate-500 mb-6">Built with regulated, institutional-grade partners</div>
+      <div class="flex flex-wrap items-center justify-center gap-x-12 gap-y-4 text-slate-400 font-display text-2xl">
+        <span>FCA</span><span class="text-slate-300">·</span>
+        <span>Algorand</span><span class="text-slate-300">·</span>
+        <span>Onfido</span><span class="text-slate-300">·</span>
+        <span>Hometrack</span><span class="text-slate-300">·</span>
+        <span>HM Land Registry</span><span class="text-slate-300">·</span>
+        <span>SeedLegals</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROBLEM / SOLUTION -->
+  <div class="max-w-7xl mx-auto px-6 py-24">
+    <div class="text-center max-w-2xl mx-auto">
+      <span class="chip bg-coral-50 text-coral-600 border border-coral-100">The problem</span>
+      <h2 class="font-display text-5xl mt-4">Property used to need £120k and 85 days.</h2>
+      <p class="text-slate-600 mt-4 text-lg">It's the largest, most lucrative asset class in the UK — yet one of the least accessible. We're fixing that.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-14">
+      <div class="bg-white rounded-2xl p-7 ring-soft">
+        <div class="w-12 h-12 rounded-xl brand-grad flex items-center justify-center text-white text-xl">⚡</div>
+        <div class="font-display text-xl mt-5">From £50, not £120,000</div>
+        <p class="text-slate-600 text-sm mt-2">Buy fractional tokens of real, tenanted UK property. Build a diversified portfolio with the cost of a takeaway.</p>
+      </div>
+      <div class="bg-white rounded-2xl p-7 ring-soft">
+        <div class="w-12 h-12 rounded-xl brand-grad flex items-center justify-center text-white text-xl">🏠</div>
+        <div class="font-display text-xl mt-5">Zero landlord headaches</div>
+        <p class="text-slate-600 text-sm mt-2">No tenants, no maintenance, no estate agents. Properties are professionally managed inside ring-fenced UK SPVs.</p>
+      </div>
+      <div class="bg-white rounded-2xl p-7 ring-soft">
+        <div class="w-12 h-12 rounded-xl brand-grad flex items-center justify-center text-white text-xl">⏱</div>
+        <div class="font-display text-xl mt-5">Settle in seconds, not months</div>
+        <p class="text-slate-600 text-sm mt-2">Buy and sell 24/7 on our secondary marketplace. Tokens settle on Algorand in under 3 seconds — no conveyancing.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- FEATURED PROPERTIES -->
+  <div class="bg-paper py-24 border-y border-slate-200/60">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="flex items-end justify-between mb-10">
+        <div>
+          <span class="chip bg-coral-50 text-coral-600 border border-coral-100">Live now</span>
+          <h2 class="font-display text-5xl mt-4">Featured properties</h2>
+          <p class="text-slate-600 mt-3">Hand-picked by our investment team. All properties tenanted and yielding.</p>
+        </div>
+        <button onclick="go('register')" class="hidden md:inline px-5 py-3 bg-white border border-slate-200 rounded-lg text-sm font-semibold hover:bg-slate-50">View all 12 →</button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div onclick="go('register')" class="cursor-pointer bg-white rounded-2xl overflow-hidden ring-soft hover:shadow-card transition group">
+          <div class="relative">
+            <div class="prop-art art-hayes w-full h-52"><span class="badge">LIVE</span><svg class="skyline" viewBox="0 0 400 180" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYEnd meet">
+    <g fill="rgba(0,0,0,.35)">
+      <rect x="20"  y="80"  width="55"  height="100"/>
+      <rect x="80"  y="50"  width="70"  height="130"/>
+      <rect x="155" y="30"  width="80"  height="150"/>
+      <rect x="240" y="60"  width="60"  height="120"/>
+      <rect x="305" y="90"  width="75"  height="90"/>
+    </g>
+    <g fill="rgba(255,220,180,.55)">
+      <rect x="92"  y="65"  width="6" height="6"/><rect x="105" y="65"  width="6" height="6"/><rect x="118" y="65"  width="6" height="6"/>
+      <rect x="92"  y="85"  width="6" height="6"/><rect x="118" y="85"  width="6" height="6"/>
+      <rect x="92"  y="105" width="6" height="6"/><rect x="105" y="105" width="6" height="6"/>
+      <rect x="170" y="50"  width="7" height="7"/><rect x="187" y="50"  width="7" height="7"/><rect x="204" y="50"  width="7" height="7"/>
+      <rect x="170" y="70"  width="7" height="7"/><rect x="204" y="70"  width="7" height="7"/>
+      <rect x="170" y="90"  width="7" height="7"/><rect x="187" y="90"  width="7" height="7"/>
+      <rect x="170" y="110" width="7" height="7"/><rect x="187" y="110" width="7" height="7"/><rect x="204" y="110" width="7" height="7"/>
+      <rect x="252" y="78"  width="6" height="6"/><rect x="266" y="78"  width="6" height="6"/><rect x="280" y="78"  width="6" height="6"/>
+      <rect x="252" y="98"  width="6" height="6"/><rect x="280" y="98"  width="6" height="6"/>
+    </g>
+  </svg><span class="name">Hayes Village</span></div>
+            <span class="absolute top-3 left-3 chip brand-grad text-white">FEATURED</span>
+            <span class="absolute top-3 right-3 chip bg-white/95 text-navy-800">SEIS</span>
+          </div>
+          <div class="p-5">
+            <div class="flex items-start justify-between">
+              <div><div class="font-display text-lg">Hayes Village</div><div class="text-xs text-slate-500">Hayes, UB3</div></div>
+              <div class="text-right"><div class="font-display text-xl text-coral-500">£50</div><div class="text-xs text-slate-400">/token</div></div>
+            </div>
+            <div class="grid grid-cols-3 gap-2 mt-4 text-center">
+              <div class="bg-cream/60 rounded-lg py-2"><div class="text-[10px] text-slate-500 uppercase">Yield</div><div class="font-semibold text-sm">6.4%</div></div>
+              <div class="bg-cream/60 rounded-lg py-2"><div class="text-[10px] text-slate-500 uppercase">Annual</div><div class="font-semibold text-sm">9.9%</div></div>
+              <div class="bg-cream/60 rounded-lg py-2"><div class="text-[10px] text-slate-500 uppercase">Sold</div><div class="font-semibold text-sm">73%</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div onclick="go('register')" class="cursor-pointer bg-white rounded-2xl overflow-hidden ring-soft hover:shadow-card transition">
+          <div class="prop-art art-batt w-full h-52"><span class="badge">LIVE</span><svg class="skyline" viewBox="0 0 400 180" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYEnd meet">
+    <g fill="rgba(255,255,255,.18)">
+      <rect x="40"  y="60"  width="320" height="120" rx="2"/>
+    </g>
+    <g fill="rgba(0,0,0,.4)">
+      <rect x="60"  y="20"  width="20" height="50"/>
+      <rect x="115" y="10"  width="20" height="60"/>
+      <rect x="265" y="10"  width="20" height="60"/>
+      <rect x="320" y="20"  width="20" height="50"/>
+    </g>
+    <g fill="rgba(255,210,140,.6)">
+      <rect x="65"  y="80"  width="5" height="6"/><rect x="78" y="80"  width="5" height="6"/><rect x="92" y="80"  width="5" height="6"/><rect x="106" y="80" width="5" height="6"/><rect x="120" y="80" width="5" height="6"/>
+      <rect x="135" y="80"  width="5" height="6"/><rect x="150" y="80" width="5" height="6"/><rect x="165" y="80" width="5" height="6"/><rect x="180" y="80" width="5" height="6"/><rect x="195" y="80" width="5" height="6"/>
+      <rect x="210" y="80"  width="5" height="6"/><rect x="225" y="80" width="5" height="6"/><rect x="240" y="80" width="5" height="6"/><rect x="255" y="80" width="5" height="6"/><rect x="270" y="80" width="5" height="6"/>
+      <rect x="285" y="80"  width="5" height="6"/><rect x="300" y="80" width="5" height="6"/><rect x="315" y="80" width="5" height="6"/><rect x="330" y="80" width="5" height="6"/><rect x="345" y="80" width="5" height="6"/>
+      <rect x="65"  y="100" width="5" height="6"/><rect x="92" y="100" width="5" height="6"/><rect x="135" y="100" width="5" height="6"/><rect x="180" y="100" width="5" height="6"/><rect x="225" y="100" width="5" height="6"/><rect x="270" y="100" width="5" height="6"/><rect x="315" y="100" width="5" height="6"/>
+      <rect x="78"  y="120" width="5" height="6"/><rect x="106" y="120" width="5" height="6"/><rect x="150" y="120" width="5" height="6"/><rect x="195" y="120" width="5" height="6"/><rect x="240" y="120" width="5" height="6"/><rect x="285" y="120" width="5" height="6"/><rect x="330" y="120" width="5" height="6"/>
+    </g>
+  </svg><span class="name">Battersea Power</span></div>
+          <div class="p-5">
+            <div class="flex items-start justify-between">
+              <div><div class="font-display text-lg">Battersea Power Station</div><div class="text-xs text-slate-500">Wandsworth, SW8</div></div>
+              <div class="text-right"><div class="font-display text-xl text-coral-500">£74.55</div><div class="text-xs text-emerald-600">+0.62%</div></div>
+            </div>
+            <div class="grid grid-cols-3 gap-2 mt-4 text-center">
+              <div class="bg-cream/60 rounded-lg py-2"><div class="text-[10px] text-slate-500 uppercase">Yield</div><div class="font-semibold text-sm">5.8%</div></div>
+              <div class="bg-cream/60 rounded-lg py-2"><div class="text-[10px] text-slate-500 uppercase">Annual</div><div class="font-semibold text-sm">11.2%</div></div>
+              <div class="bg-cream/60 rounded-lg py-2"><div class="text-[10px] text-slate-500 uppercase">Sold</div><div class="font-semibold text-sm">88%</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div onclick="go('register')" class="cursor-pointer bg-white rounded-2xl overflow-hidden ring-soft hover:shadow-card transition">
+          <div class="prop-art art-shard w-full h-52"><span class="badge">LIVE</span><svg class="skyline" viewBox="0 0 400 180" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYEnd meet">
+    <g fill="rgba(0,0,0,.4)">
+      <polygon points="170,180 230,180 215,5 185,5"/>
+      <rect x="80"  y="100" width="50" height="80"/>
+      <rect x="270" y="110" width="55" height="70"/>
+    </g>
+    <g fill="rgba(255,210,160,.55)">
+      <rect x="190" y="30"  width="4" height="5"/><rect x="200" y="30" width="4" height="5"/><rect x="210" y="30" width="4" height="5"/>
+      <rect x="190" y="50"  width="4" height="5"/><rect x="200" y="50" width="4" height="5"/><rect x="210" y="50" width="4" height="5"/>
+      <rect x="190" y="70"  width="4" height="5"/><rect x="200" y="70" width="4" height="5"/><rect x="210" y="70" width="4" height="5"/>
+      <rect x="188" y="90"  width="4" height="5"/><rect x="200" y="90" width="4" height="5"/><rect x="212" y="90" width="4" height="5"/>
+      <rect x="186" y="110" width="5" height="6"/><rect x="200" y="110" width="5" height="6"/><rect x="214" y="110" width="5" height="6"/>
+      <rect x="184" y="130" width="5" height="6"/><rect x="200" y="130" width="5" height="6"/><rect x="216" y="130" width="5" height="6"/>
+      <rect x="182" y="150" width="6" height="7"/><rect x="200" y="150" width="6" height="7"/><rect x="218" y="150" width="6" height="7"/>
+      <rect x="92"  y="115" width="5" height="6"/><rect x="108" y="115" width="5" height="6"/>
+      <rect x="92"  y="135" width="5" height="6"/><rect x="108" y="135" width="5" height="6"/>
+      <rect x="280" y="125" width="5" height="6"/><rect x="298" y="125" width="5" height="6"/><rect x="312" y="125" width="5" height="6"/>
+      <rect x="280" y="145" width="5" height="6"/><rect x="298" y="145" width="5" height="6"/>
+    </g>
+  </svg><span class="name">The Shard Residences</span></div>
+          <div class="p-5">
+            <div class="flex items-start justify-between">
+              <div><div class="font-display text-lg">The Shard Residences</div><div class="text-xs text-slate-500">Southwark, SE1</div></div>
+              <div class="text-right"><div class="font-display text-xl text-coral-500">£108.10</div><div class="text-xs text-emerald-600">+1.22%</div></div>
+            </div>
+            <div class="grid grid-cols-3 gap-2 mt-4 text-center">
+              <div class="bg-cream/60 rounded-lg py-2"><div class="text-[10px] text-slate-500 uppercase">Yield</div><div class="font-semibold text-sm">4.8%</div></div>
+              <div class="bg-cream/60 rounded-lg py-2"><div class="text-[10px] text-slate-500 uppercase">Annual</div><div class="font-semibold text-sm">12.6%</div></div>
+              <div class="bg-cream/60 rounded-lg py-2"><div class="text-[10px] text-slate-500 uppercase">Sold</div><div class="font-semibold text-sm">96%</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HOW IT WORKS -->
+  <div class="max-w-7xl mx-auto px-6 py-24">
+    <div class="text-center max-w-2xl mx-auto">
+      <span class="chip bg-coral-50 text-coral-600 border border-coral-100">How it works</span>
+      <h2 class="font-display text-5xl mt-4">Four steps to property ownership.</h2>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mt-14">
+      <div class="relative">
+        <div class="font-display text-7xl text-coral-500/20">01</div>
+        <div class="-mt-8 relative">
+          <div class="font-display text-xl">Browse</div>
+          <p class="text-slate-600 text-sm mt-2">Explore vetted properties. Each comes with full DD pack — title, AST, RICS valuation, EPC.</p>
+        </div>
+      </div>
+      <div class="relative">
+        <div class="font-display text-7xl text-coral-500/20">02</div>
+        <div class="-mt-8 relative">
+          <div class="font-display text-xl">Invest</div>
+          <p class="text-slate-600 text-sm mt-2">Buy from £50. Pay by Open Banking, card or wallet. Tokens settle on Algorand in seconds.</p>
+        </div>
+      </div>
+      <div class="relative">
+        <div class="font-display text-7xl text-coral-500/20">03</div>
+        <div class="-mt-8 relative">
+          <div class="font-display text-xl">Earn</div>
+          <p class="text-slate-600 text-sm mt-2">Daily rental distributions to your wallet. Track price appreciation in real time.</p>
+        </div>
+      </div>
+      <div class="relative">
+        <div class="font-display text-7xl text-coral-500/20">04</div>
+        <div class="-mt-8 relative">
+          <div class="font-display text-xl">Trade</div>
+          <p class="text-slate-600 text-sm mt-2">Sell anytime on the 24/7 secondary marketplace. Liquidity when you need it.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FCA TRUST BAND -->
+  <div class="bg-navy-800 text-white py-20">
+    <div class="max-w-5xl mx-auto px-6 text-center">
+      <span class="chip bg-white/10 text-white border border-white/15">REGULATORY TAILWINDS</span>
+      <h2 class="font-display text-4xl md:text-5xl mt-5 leading-tight">
+        "The FCA supports the tokenisation of assets to boost efficiency and innovation in asset management."
+      </h2>
+      <div class="text-white/50 mt-4 text-sm">— Financial Conduct Authority press release · 14 October 2025</div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-12 text-left">
+        <div class="bg-white/5 rounded-2xl p-6 border border-white/10">
+          <div class="font-display text-coral-400 text-xl">Regulated</div>
+          <p class="text-white/70 text-sm mt-2">Engaging with the FCA under their tokenisation framework. Active case A-04918.</p>
+        </div>
+        <div class="bg-white/5 rounded-2xl p-6 border border-white/10">
+          <div class="font-display text-coral-400 text-xl">Ring-fenced</div>
+          <p class="text-white/70 text-sm mt-2">Each property held in its own UK SPV. Title verifiable on-chain and at HM Land Registry.</p>
+        </div>
+        <div class="bg-white/5 rounded-2xl p-6 border border-white/10">
+          <div class="font-display text-coral-400 text-xl">SEIS-eligible</div>
+          <p class="text-white/70 text-sm mt-2">Up to 50% income tax relief on qualifying purchases. We auto-file your SEIS3.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TESTIMONIALS -->
+  <div class="bg-paper py-24 border-b border-slate-200/60">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="text-center max-w-2xl mx-auto mb-14">
+        <span class="chip bg-coral-50 text-coral-600 border border-coral-100">Investor stories</span>
+        <h2 class="font-display text-5xl mt-4">Building wealth, together.</h2>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="bg-white rounded-2xl p-7 ring-soft">
+          <div class="text-coral-500 text-3xl font-display leading-none">"</div>
+          <p class="text-slate-700 mt-2">I'd been priced out of the London market for a decade. With GetDomus I own a slice of a Hayes Village apartment for the price of a meal out.</p>
+          <div class="mt-5 flex items-center gap-3"><div class="w-10 h-10 rounded-full bg-coral-200 flex items-center justify-center font-bold text-sm">JM</div><div><div class="font-semibold text-sm">James Miller</div><div class="text-xs text-slate-500">Software engineer · London</div></div></div>
+        </div>
+        <div class="bg-white rounded-2xl p-7 ring-soft">
+          <div class="text-coral-500 text-3xl font-display leading-none">"</div>
+          <p class="text-slate-700 mt-2">The daily rent distribution is genuinely satisfying — wake up, coffee, see the rent hit the wallet. Compounds beautifully.</p>
+          <div class="mt-5 flex items-center gap-3"><div class="w-10 h-10 rounded-full bg-emerald-200 flex items-center justify-center font-bold text-sm">SO</div><div><div class="font-semibold text-sm">Sara Okafor</div><div class="text-xs text-slate-500">Investor · Manchester</div></div></div>
+        </div>
+        <div class="bg-white rounded-2xl p-7 ring-soft">
+          <div class="text-coral-500 text-3xl font-display leading-none">"</div>
+          <p class="text-slate-700 mt-2">As an existing landlord, I've used GetDomus to fractionalise one of my properties — unlocked equity without selling. Game-changer.</p>
+          <div class="mt-5 flex items-center gap-3"><div class="w-10 h-10 rounded-full bg-blue-200 flex items-center justify-center font-bold text-sm">EC</div><div><div class="font-semibold text-sm">Eric Chen</div><div class="text-xs text-slate-500">Landlord · 4 properties</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FAQ -->
+  <div class="max-w-4xl mx-auto px-6 py-24">
+    <div class="text-center mb-12">
+      <span class="chip bg-coral-50 text-coral-600 border border-coral-100">FAQs</span>
+      <h2 class="font-display text-5xl mt-4">Common questions.</h2>
+    </div>
+    <div class="space-y-3">
+      <details class="bg-white rounded-xl ring-soft p-5 group" open>
+        <summary class="flex justify-between items-center font-semibold"><span>What exactly do I own when I buy a token?</span><span class="text-coral-500 group-open:rotate-45 transition text-xl leading-none">+</span></summary>
+        <p class="text-slate-600 text-sm mt-3">Each property is held in its own UK Special Purpose Vehicle (SPV). When you buy a token you receive a fractional beneficial interest in that SPV — proportional to the equity you hold. Title is registered with HM Land Registry and verifiable on the Algorand blockchain.</p>
+      </details>
+      <details class="bg-white rounded-xl ring-soft p-5 group">
+        <summary class="flex justify-between items-center font-semibold"><span>How is rental income paid out?</span><span class="text-coral-500 group-open:rotate-45 transition text-xl leading-none">+</span></summary>
+        <p class="text-slate-600 text-sm mt-3">Rent is collected by our property manager, deducted for expenses, and distributed daily at 06:00 UTC to every tokenholder pro-rata. Funds land in your GetDomus wallet — withdraw to your bank or reinvest instantly.</p>
+      </details>
+      <details class="bg-white rounded-xl ring-soft p-5 group">
+        <summary class="flex justify-between items-center font-semibold"><span>Is GetDomus regulated?</span><span class="text-coral-500 group-open:rotate-45 transition text-xl leading-none">+</span></summary>
+        <p class="text-slate-600 text-sm mt-3">We are actively engaging with the FCA under their tokenisation framework announced 14 October 2025 (case A-04918). All KYC and AML checks meet FCA SYSC standards via Onfido + ComplyCube.</p>
+      </details>
+      <details class="bg-white rounded-xl ring-soft p-5 group">
+        <summary class="flex justify-between items-center font-semibold"><span>What are the fees?</span><span class="text-coral-500 group-open:rotate-45 transition text-xl leading-none">+</span></summary>
+        <p class="text-slate-600 text-sm mt-3">We charge a 3% marketplace fee on each side of every trade — no other fees. No management charges, no monthly subscriptions, no withdrawal fees.</p>
+      </details>
+      <details class="bg-white rounded-xl ring-soft p-5 group">
+        <summary class="flex justify-between items-center font-semibold"><span>Can I sell my tokens whenever I want?</span><span class="text-coral-500 group-open:rotate-45 transition text-xl leading-none">+</span></summary>
+        <p class="text-slate-600 text-sm mt-3">Yes — our secondary marketplace runs 24/7. Place a limit or market order and it'll match against the live order book. Settlement on Algorand takes under 3 seconds. Liquidity is not guaranteed but most properties have active two-way markets.</p>
+      </details>
+    </div>
+  </div>
+
+  <!-- BIG CTA -->
+  <div class="max-w-7xl mx-auto px-6 pb-24">
+    <div class="relative overflow-hidden rounded-3xl bg-navy-800 text-white p-14 md:p-20 text-center">
+      <div class="absolute inset-0 grid-bg opacity-20"></div>
+      <div class="absolute -top-20 -right-20 w-80 h-80 rounded-full" style="background:radial-gradient(circle,rgba(255,68,56,.4),transparent 60%)"></div>
+      <div class="relative">
+        <h2 class="font-display text-5xl md:text-6xl">Ready to own your first<br>slice of UK property?</h2>
+        <p class="text-white/70 mt-5 text-lg max-w-xl mx-auto">It takes 3 minutes to verify, £50 to start, and zero landlord stress to keep going.</p>
+        <div class="mt-8 flex flex-wrap gap-3 justify-center">
+          <button onclick="go('register')" class="brand-grad px-8 py-4 rounded-xl font-semibold shadow-pop text-lg">Get started — free →</button>
+          <button onclick="go('register')" class="bg-white/10 hover:bg-white/15 px-8 py-4 rounded-xl font-semibold border border-white/15 text-lg">Browse properties</button>
+        </div>
+        <p class="text-xs text-white/40 mt-6">Capital at risk. Past performance no guide to future returns.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- =================================================== AUTH: LOGIN =================================================== -->
+<section id="view-login" class="view">
+  <div class="min-h-[calc(100vh-64px)] grid lg:grid-cols-2">
+    <!-- left: form -->
+    <div class="flex items-center justify-center p-8 bg-cream">
+      <div class="w-full max-w-md">
+        <button onclick="go('landing')" class="text-xs text-slate-500 hover:text-navy-800 mb-8">← Back to home</button>
+        <h1 class="font-display text-4xl">Welcome back.</h1>
+        <p class="text-slate-600 mt-2">Sign in to keep building your portfolio.</p>
+
+        <div class="mt-8 space-y-3">
+          <button onclick="login()" class="w-full flex items-center justify-center gap-3 bg-white border border-slate-200 hover:bg-slate-50 py-3 rounded-xl font-semibold text-sm transition">
+            <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8c-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4C12.955 4 4 12.955 4 24s8.955 20 20 20s20-8.955 20-20c0-1.341-.138-2.65-.389-3.917"/><path fill="#FF3D00" d="m6.306 14.691l6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4C16.318 4 9.656 8.337 6.306 14.691"/><path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238A11.91 11.91 0 0 1 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44"/><path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303a12.04 12.04 0 0 1-4.087 5.571l.003-.002l6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917"/></svg>
+            Continue with Google
+          </button>
+          <button onclick="login()" class="w-full flex items-center justify-center gap-3 bg-white border border-slate-200 hover:bg-slate-50 py-3 rounded-xl font-semibold text-sm transition">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.05 20.28c-.98.95-2.05.8-3.08.35c-1.09-.46-2.09-.48-3.24 0c-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8c1.18-.24 2.31-.93 3.57-.84c1.51.12 2.65.72 3.4 1.8c-3.12 1.87-2.38 5.98.48 7.13c-.57 1.5-1.31 2.99-2.54 4.09zM12 7.25c-.15-2.23 1.66-4.07 3.74-4.25c.29 2.58-2.34 4.5-3.74 4.25"/></svg>
+            Continue with Apple
+          </button>
+        </div>
+
+        <div class="my-6 flex items-center gap-3 text-xs text-slate-400"><div class="flex-1 h-px bg-slate-200"></div><span>or</span><div class="flex-1 h-px bg-slate-200"></div></div>
+
+        <form onsubmit="event.preventDefault();login()">
+          <div>
+            <label class="text-xs text-slate-600 font-semibold">Email address</label>
+            <input type="email" value="divya@getdomus.ai" class="w-full mt-1.5 border border-slate-200 rounded-lg px-3 py-2.5 focus:border-coral-500 focus:ring-2 focus:ring-coral-500/20 outline-none">
+          </div>
+          <div class="mt-4">
+            <div class="flex items-center justify-between">
+              <label class="text-xs text-slate-600 font-semibold">Password</label>
+              <a class="text-xs text-coral-600 font-semibold cursor-pointer">Forgot?</a>
+            </div>
+            <input type="password" value="••••••••••••" class="w-full mt-1.5 border border-slate-200 rounded-lg px-3 py-2.5 focus:border-coral-500 focus:ring-2 focus:ring-coral-500/20 outline-none">
+          </div>
+          <label class="flex items-center gap-2 mt-4 text-sm text-slate-600">
+            <input type="checkbox" checked class="accent-coral-500"> Remember me on this device
+          </label>
+          <button type="submit" class="w-full mt-6 brand-grad text-white py-3.5 rounded-xl font-semibold shadow-pop">Sign in →</button>
+        </form>
+
+        <p class="text-center text-sm text-slate-600 mt-6">
+          Don't have an account?
+          <a onclick="go('register')" class="text-coral-600 font-semibold cursor-pointer">Create one</a>
+        </p>
+
+        <p class="text-[11px] text-slate-400 mt-8 text-center">Protected by 2FA · biometric · device fingerprint. Secured by Onfido + ComplyCube.</p>
+      </div>
+    </div>
+
+    <!-- right: brand panel -->
+    <div class="relative bg-navy-800 text-white p-12 hidden lg:flex items-center overflow-hidden">
+      <div class="absolute inset-0 grid-bg opacity-15"></div>
+      <div class="absolute -top-40 -right-20 w-[500px] h-[500px] rounded-full" style="background:radial-gradient(circle,rgba(255,68,56,.35),transparent 60%)"></div>
+      <div class="relative max-w-md">
+        <span class="chip bg-white/10 text-white border border-white/15">PORTFOLIO PREVIEW</span>
+        <h2 class="font-display text-4xl mt-5 leading-tight">Your portfolio is up <span class="text-emerald-400">+£42.18</span> today.</h2>
+        <p class="text-white/60 mt-4">4 new properties listed this week. Daily rent of £0.74 paid at 06:00 UTC.</p>
+
+        <div class="mt-8 bg-white/5 border border-white/10 rounded-2xl p-5 backdrop-blur">
+          <div class="flex justify-between items-end mb-4">
+            <div>
+              <div class="text-xs text-white/50">Total value</div>
+              <div class="font-display text-3xl">£3,820.50</div>
+            </div>
+            <div class="text-emerald-400 text-sm">▲ 4.7%</div>
+          </div>
+          <svg viewBox="0 0 280 60" class="w-full">
+            <path d="M0,45 C40,40 60,48 90,38 S160,18 200,22 240,8 280,12" stroke="#22c55e" stroke-width="2" fill="none"/>
+            <path d="M0,45 C40,40 60,48 90,38 S160,18 200,22 240,8 280,12 L280,60 L0,60 Z" fill="rgba(34,197,94,.15)"/>
+          </svg>
+          <div class="grid grid-cols-3 gap-3 mt-4 text-xs">
+            <div><div class="text-white/50">Yield</div><div class="font-semibold mt-1">7.21%</div></div>
+            <div><div class="text-white/50">Rent YTD</div><div class="font-semibold mt-1">£89.20</div></div>
+            <div><div class="text-white/50">Holdings</div><div class="font-semibold mt-1">6 SPVs</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- =================================================== AUTH: REGISTER =================================================== -->
+<section id="view-register" class="view">
+  <div class="min-h-[calc(100vh-64px)] grid lg:grid-cols-2">
+    <!-- left: form -->
+    <div class="flex items-center justify-center p-8 bg-cream">
+      <div class="w-full max-w-md">
+        <button onclick="go('landing')" class="text-xs text-slate-500 hover:text-navy-800 mb-8">← Back to home</button>
+        <h1 class="font-display text-4xl">Create your account.</h1>
+        <p class="text-slate-600 mt-2">3 minutes to set up. £50 to start investing.</p>
+
+        <div class="mt-8 space-y-3">
+          <button onclick="login()" class="w-full flex items-center justify-center gap-3 bg-white border border-slate-200 hover:bg-slate-50 py-3 rounded-xl font-semibold text-sm transition">
+            <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8c-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4C12.955 4 4 12.955 4 24s8.955 20 20 20s20-8.955 20-20c0-1.341-.138-2.65-.389-3.917"/><path fill="#FF3D00" d="m6.306 14.691l6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4C16.318 4 9.656 8.337 6.306 14.691"/><path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238A11.91 11.91 0 0 1 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44"/><path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303a12.04 12.04 0 0 1-4.087 5.571l.003-.002l6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917"/></svg>
+            Sign up with Google
+          </button>
+          <button onclick="login()" class="w-full flex items-center justify-center gap-3 bg-white border border-slate-200 hover:bg-slate-50 py-3 rounded-xl font-semibold text-sm transition">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.05 20.28c-.98.95-2.05.8-3.08.35c-1.09-.46-2.09-.48-3.24 0c-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8c1.18-.24 2.31-.93 3.57-.84c1.51.12 2.65.72 3.4 1.8c-3.12 1.87-2.38 5.98.48 7.13c-.57 1.5-1.31 2.99-2.54 4.09zM12 7.25c-.15-2.23 1.66-4.07 3.74-4.25c.29 2.58-2.34 4.5-3.74 4.25"/></svg>
+            Sign up with Apple
+          </button>
+        </div>
+
+        <div class="my-6 flex items-center gap-3 text-xs text-slate-400"><div class="flex-1 h-px bg-slate-200"></div><span>or with email</span><div class="flex-1 h-px bg-slate-200"></div></div>
+
+        <form onsubmit="event.preventDefault();login()">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="text-xs text-slate-600 font-semibold">First name</label>
+              <input value="Divya" class="w-full mt-1.5 border border-slate-200 rounded-lg px-3 py-2.5 focus:border-coral-500 focus:ring-2 focus:ring-coral-500/20 outline-none">
+            </div>
+            <div>
+              <label class="text-xs text-slate-600 font-semibold">Last name</label>
+              <input value="Shah" class="w-full mt-1.5 border border-slate-200 rounded-lg px-3 py-2.5 focus:border-coral-500 focus:ring-2 focus:ring-coral-500/20 outline-none">
+            </div>
+          </div>
+          <div class="mt-3">
+            <label class="text-xs text-slate-600 font-semibold">Email address</label>
+            <input type="email" value="divya@getdomus.ai" class="w-full mt-1.5 border border-slate-200 rounded-lg px-3 py-2.5 focus:border-coral-500 focus:ring-2 focus:ring-coral-500/20 outline-none">
+          </div>
+          <div class="mt-3">
+            <label class="text-xs text-slate-600 font-semibold">Password</label>
+            <input type="password" value="••••••••••••" class="w-full mt-1.5 border border-slate-200 rounded-lg px-3 py-2.5 focus:border-coral-500 focus:ring-2 focus:ring-coral-500/20 outline-none">
+            <div class="mt-2 flex gap-1">
+              <div class="flex-1 h-1 bg-emerald-500 rounded"></div>
+              <div class="flex-1 h-1 bg-emerald-500 rounded"></div>
+              <div class="flex-1 h-1 bg-emerald-500 rounded"></div>
+              <div class="flex-1 h-1 bg-slate-200 rounded"></div>
+            </div>
+            <div class="text-[11px] text-emerald-600 mt-1">Strong password ✓</div>
+          </div>
+
+          <label class="flex items-start gap-2 mt-5 text-xs text-slate-600">
+            <input type="checkbox" checked class="accent-coral-500 mt-0.5">
+            <span>I agree to the <a class="text-coral-600 underline">Terms of Service</a>, <a class="text-coral-600 underline">Privacy Policy</a> and the <a class="text-coral-600 underline">Risk Warning</a>. I understand my capital is at risk.</span>
+          </label>
+
+          <button type="submit" class="w-full mt-6 brand-grad text-white py-3.5 rounded-xl font-semibold shadow-pop">Create account →</button>
+        </form>
+
+        <p class="text-center text-sm text-slate-600 mt-6">
+          Already have an account?
+          <a onclick="go('login')" class="text-coral-600 font-semibold cursor-pointer">Sign in</a>
+        </p>
+      </div>
+    </div>
+
+    <!-- right: brand panel with what's next -->
+    <div class="relative bg-navy-800 text-white p-12 hidden lg:flex items-center overflow-hidden">
+      <div class="absolute inset-0 grid-bg opacity-15"></div>
+      <div class="absolute -bottom-40 -left-20 w-[500px] h-[500px] rounded-full" style="background:radial-gradient(circle,rgba(255,68,56,.35),transparent 60%)"></div>
+      <div class="relative max-w-md">
+        <span class="chip bg-white/10 text-white border border-white/15">3-MINUTE ONBOARDING</span>
+        <h2 class="font-display text-4xl mt-5 leading-tight">Your first slice of UK property is moments away.</h2>
+
+        <div class="mt-8 space-y-4">
+          <div class="flex items-start gap-4 bg-white/5 border border-white/10 rounded-xl p-4">
+            <div class="w-9 h-9 rounded-full brand-grad flex items-center justify-center font-bold text-sm">1</div>
+            <div><div class="font-semibold">Create your account</div><div class="text-xs text-white/60">Email + password. 30 seconds.</div></div>
+          </div>
+          <div class="flex items-start gap-4 bg-white/5 border border-white/10 rounded-xl p-4">
+            <div class="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center font-bold text-sm">2</div>
+            <div><div class="font-semibold">Verify your identity</div><div class="text-xs text-white/60">FCA-required KYC via Onfido. ~2 minutes.</div></div>
+          </div>
+          <div class="flex items-start gap-4 bg-white/5 border border-white/10 rounded-xl p-4">
+            <div class="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center font-bold text-sm">3</div>
+            <div><div class="font-semibold">Top up & invest</div><div class="text-xs text-white/60">Open Banking, card or wallet. From £50.</div></div>
+          </div>
+        </div>
+
+        <div class="mt-8 p-4 bg-coral-500/10 border border-coral-500/20 rounded-xl">
+          <div class="text-xs text-coral-300 font-semibold uppercase tracking-wider">SEIS bonus</div>
+          <div class="text-sm mt-1">Up to <b class="text-coral-400">50% income tax relief</b> on your first investments. We auto-file your SEIS3 certificate.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="app-container" class="max-w-7xl mx-auto px-6 py-8" style="display:none">
+
+<!-- =================================================== HOME / DASHBOARD =================================================== -->
+<section id="view-home" class="view">
+  <div class="grid grid-cols-12 gap-6">
+    <!-- left hero -->
+    <div class="col-span-12 lg:col-span-8">
+      <div class="relative rounded-2xl overflow-hidden bg-navy-800 text-white p-10 ring-soft">
+        <div class="absolute inset-0 grid-bg opacity-20"></div>
+        <div class="relative">
+          <span class="chip bg-white/10 text-white/80">FCA TEST & LEARN · 14 Oct 2025</span>
+          <h1 class="font-display text-5xl mt-5 leading-[1.05]">
+            Welcome back, <span class="text-coral-400">Divya</span>.
+          </h1>
+          <p class="mt-3 text-white/70 max-w-md">Your portfolio is up <b class="text-emerald-400">+£42.18 (1.12%)</b> today. 4 new properties listed this week.</p>
+          <div class="mt-7 flex flex-wrap gap-3">
+            <button onclick="go('properties')" class="brand-grad text-white px-5 py-3 rounded-xl font-semibold shadow-pop">Browse Properties →</button>
+            <button onclick="go('market')" class="bg-white/10 hover:bg-white/15 px-5 py-3 rounded-xl font-semibold border border-white/15">Open Marketplace</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI strip -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6">
+        <div class="stat-card">
+          <div class="text-xs text-slate-500">Portfolio Value</div>
+          <div class="font-display text-2xl mt-1">£3,820.50</div>
+          <div class="text-xs text-emerald-600 mt-1">▲ £42.18 today</div>
+        </div>
+        <div class="stat-card">
+          <div class="text-xs text-slate-500">Annualised Yield</div>
+          <div class="font-display text-2xl mt-1">7.21%</div>
+          <div class="text-xs text-slate-500 mt-1">across 6 holdings</div>
+        </div>
+        <div class="stat-card">
+          <div class="text-xs text-slate-500">Daily Rental Income</div>
+          <div class="font-display text-2xl mt-1">£0.74</div>
+          <div class="text-xs text-emerald-600 mt-1">paid 06:00 UTC</div>
+        </div>
+        <div class="stat-card">
+          <div class="text-xs text-slate-500">Settled Trades</div>
+          <div class="font-display text-2xl mt-1">38</div>
+          <div class="text-xs text-slate-500 mt-1">avg settle 2.4s</div>
+        </div>
+      </div>
+
+      <!-- recent activity -->
+      <div class="mt-6 bg-white rounded-2xl ring-soft overflow-hidden">
+        <div class="flex items-center justify-between p-5 border-b border-slate-100">
+          <h3 class="font-display text-xl">Recent activity</h3>
+          <a class="text-xs text-coral-600 font-semibold cursor-pointer">View all →</a>
+        </div>
+        <table class="table w-full">
+          <thead><tr><th>Type</th><th>Asset</th><th>Qty</th><th>Price</th><th>Status</th><th>Time</th></tr></thead>
+          <tbody>
+            <tr><td><span class="chip bg-emerald-50 text-emerald-700">BUY</span></td><td>HAYE-01 · Hayes Village</td><td>12</td><td>£52.30</td><td class="text-emerald-600">Settled</td><td>2 min ago</td></tr>
+            <tr><td><span class="chip bg-amber-50 text-amber-700">RENT</span></td><td>HAYE-01 · daily distribution</td><td>—</td><td>£0.18</td><td class="text-emerald-600">Credited</td><td>06:00 today</td></tr>
+            <tr><td><span class="chip bg-rose-50 text-rose-700">SELL</span></td><td>OAK-12 · Oakwood Place</td><td>5</td><td>£49.10</td><td class="text-emerald-600">Settled</td><td>1h ago</td></tr>
+            <tr><td><span class="chip bg-emerald-50 text-emerald-700">BUY</span></td><td>BAT-22 · Battersea Power</td><td>20</td><td>£74.10</td><td class="text-emerald-600">Settled</td><td>Yesterday</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- right rail -->
+    <aside class="col-span-12 lg:col-span-4 space-y-6">
+      <div class="bg-white rounded-2xl ring-soft p-5">
+        <div class="flex items-center justify-between">
+          <h3 class="font-display text-lg">KYC status</h3>
+          <span class="chip bg-emerald-50 text-emerald-700">VERIFIED</span>
+        </div>
+        <p class="text-xs text-slate-500 mt-2">Tier 2 · Limit £100,000/yr · Renews 03 Nov 2026</p>
+        <div class="flex items-center gap-2 mt-4">
+          <div class="step-dot done">✓</div><div class="progress-line"><span class="fill" style="width:100%"></span></div>
+          <div class="step-dot done">✓</div><div class="progress-line"><span class="fill" style="width:100%"></span></div>
+          <div class="step-dot done">✓</div><div class="progress-line"><span class="fill" style="width:100%"></span></div>
+          <div class="step-dot done">✓</div>
+        </div>
+        <button onclick="go('kyc')" class="text-xs text-coral-600 font-semibold mt-4">Manage KYC →</button>
+      </div>
+
+      <div class="bg-white rounded-2xl ring-soft p-5">
+        <h3 class="font-display text-lg">Featured listing</h3>
+        <div class="mt-3 rounded-xl overflow-hidden">
+          <div class="prop-art art-batt w-full h-32"><span class="badge">LIVE</span><svg class="skyline" viewBox="0 0 400 180" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYEnd meet">
+    <g fill="rgba(255,255,255,.18)">
+      <rect x="40"  y="60"  width="320" height="120" rx="2"/>
+    </g>
+    <g fill="rgba(0,0,0,.4)">
+      <rect x="60"  y="20"  width="20" height="50"/>
+      <rect x="115" y="10"  width="20" height="60"/>
+      <rect x="265" y="10"  width="20" height="60"/>
+      <rect x="320" y="20"  width="20" height="50"/>
+    </g>
+    <g fill="rgba(255,210,140,.6)">
+      <rect x="65"  y="80"  width="5" height="6"/><rect x="78" y="80"  width="5" height="6"/><rect x="92" y="80"  width="5" height="6"/><rect x="106" y="80" width="5" height="6"/><rect x="120" y="80" width="5" height="6"/>
+      <rect x="135" y="80"  width="5" height="6"/><rect x="150" y="80" width="5" height="6"/><rect x="165" y="80" width="5" height="6"/><rect x="180" y="80" width="5" height="6"/><rect x="195" y="80" width="5" height="6"/>
+      <rect x="210" y="80"  width="5" height="6"/><rect x="225" y="80" width="5" height="6"/><rect x="240" y="80" width="5" height="6"/><rect x="255" y="80" width="5" height="6"/><rect x="270" y="80" width="5" height="6"/>
+      <rect x="285" y="80"  width="5" height="6"/><rect x="300" y="80" width="5" height="6"/><rect x="315" y="80" width="5" height="6"/><rect x="330" y="80" width="5" height="6"/><rect x="345" y="80" width="5" height="6"/>
+      <rect x="65"  y="100" width="5" height="6"/><rect x="92" y="100" width="5" height="6"/><rect x="135" y="100" width="5" height="6"/><rect x="180" y="100" width="5" height="6"/><rect x="225" y="100" width="5" height="6"/><rect x="270" y="100" width="5" height="6"/><rect x="315" y="100" width="5" height="6"/>
+      <rect x="78"  y="120" width="5" height="6"/><rect x="106" y="120" width="5" height="6"/><rect x="150" y="120" width="5" height="6"/><rect x="195" y="120" width="5" height="6"/><rect x="240" y="120" width="5" height="6"/><rect x="285" y="120" width="5" height="6"/><rect x="330" y="120" width="5" height="6"/>
+    </g>
+  </svg><span class="name">Battersea Power</span></div>
+        </div>
+        <div class="mt-3 flex items-center justify-between">
+          <div>
+            <div class="font-semibold text-sm">Battersea Power Station</div>
+            <div class="text-xs text-slate-500">Wandsworth, SW8</div>
+          </div>
+          <div class="text-right">
+            <div class="font-display text-lg">£74.55</div>
+            <div class="text-xs text-emerald-600">+0.62%</div>
+          </div>
+        </div>
+        <button onclick="go('property')" class="w-full mt-4 brand-grad text-white py-2.5 rounded-lg font-semibold text-sm">View property →</button>
+      </div>
+
+      <div class="rounded-2xl p-5 bg-navy-800 text-white">
+        <h3 class="font-display text-lg">SEIS tax relief</h3>
+        <p class="text-xs text-white/60 mt-2">Up to <b class="text-coral-400">50% income tax relief</b> on qualifying purchases. We auto-generate your SEIS3 certificates.</p>
+        <a class="text-xs text-coral-400 font-semibold mt-3 inline-block">Learn more →</a>
+      </div>
+    </aside>
+  </div>
+</section>
+
+
+<!-- =================================================== PROPERTIES (LIST) =================================================== -->
+<section id="view-properties" class="view">
+  <div class="flex items-center justify-between mb-6">
+    <div>
+      <h1 class="font-display text-4xl">Properties</h1>
+      <p class="text-slate-500 text-sm mt-1">12 vetted UK residential assets · all FCA-aligned SPV structure</p>
+    </div>
+    <div class="flex gap-2">
+      <select class="bg-white border border-slate-200 rounded-lg px-3 py-2 text-sm">
+        <option>All cities</option><option>London</option><option>Manchester</option><option>Birmingham</option>
+      </select>
+      <select class="bg-white border border-slate-200 rounded-lg px-3 py-2 text-sm">
+        <option>Sort: Yield (high)</option><option>Price (low)</option><option>Newest</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- filter chips -->
+  <div class="flex flex-wrap gap-2 mb-6">
+    <span class="chip brand-grad text-white">All (12)</span>
+    <span class="chip bg-white border border-slate-200 text-slate-600">London (8)</span>
+    <span class="chip bg-white border border-slate-200 text-slate-600">Build-to-rent (5)</span>
+    <span class="chip bg-white border border-slate-200 text-slate-600">Yield > 6%</span>
+    <span class="chip bg-white border border-slate-200 text-slate-600">SEIS-eligible</span>
+    <span class="chip bg-white border border-slate-200 text-slate-600">New listings</span>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+    <!-- card 1 (highlighted, the demo path) -->
+    <div onclick="go('property')" class="cursor-pointer bg-white rounded-2xl overflow-hidden ring-soft hover:shadow-card transition group">
+      <div class="relative">
+        <div class="prop-art art-hayes w-full h-48"><span class="badge">LIVE</span><svg class="skyline" viewBox="0 0 400 180" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYEnd meet">
+    <g fill="rgba(0,0,0,.35)">
+      <rect x="20"  y="80"  width="55"  height="100"/>
+      <rect x="80"  y="50"  width="70"  height="130"/>
+      <rect x="155" y="30"  width="80"  height="150"/>
+      <rect x="240" y="60"  width="60"  height="120"/>
+      <rect x="305" y="90"  width="75"  height="90"/>
+    </g>
+    <g fill="rgba(255,220,180,.55)">
+      <rect x="92"  y="65"  width="6" height="6"/><rect x="105" y="65"  width="6" height="6"/><rect x="118" y="65"  width="6" height="6"/>
+      <rect x="92"  y="85"  width="6" height="6"/><rect x="118" y="85"  width="6" height="6"/>
+      <rect x="92"  y="105" width="6" height="6"/><rect x="105" y="105" width="6" height="6"/>
+      <rect x="170" y="50"  width="7" height="7"/><rect x="187" y="50"  width="7" height="7"/><rect x="204" y="50"  width="7" height="7"/>
+      <rect x="170" y="70"  width="7" height="7"/><rect x="204" y="70"  width="7" height="7"/>
+      <rect x="170" y="90"  width="7" height="7"/><rect x="187" y="90"  width="7" height="7"/>
+      <rect x="170" y="110" width="7" height="7"/><rect x="187" y="110" width="7" height="7"/><rect x="204" y="110" width="7" height="7"/>
+      <rect x="252" y="78"  width="6" height="6"/><rect x="266" y="78"  width="6" height="6"/><rect x="280" y="78"  width="6" height="6"/>
+      <rect x="252" y="98"  width="6" height="6"/><rect x="280" y="98"  width="6" height="6"/>
+    </g>
+  </svg><span class="name">Hayes Village</span></div>
+        <span class="absolute top-3 left-3 chip brand-grad text-white">FEATURED</span>
+        <span class="absolute top-3 right-3 chip bg-white/90 text-navy-800">SEIS</span>
+      </div>
+      <div class="p-5">
+        <div class="flex items-start justify-between">
+          <div>
+            <div class="font-display text-lg leading-tight">Hayes Village</div>
+            <div class="text-xs text-slate-500">Hayes, UB3 · 1-bed apt</div>
+          </div>
+          <div class="text-right">
+            <div class="font-display text-xl text-coral-500">£50</div>
+            <div class="text-xs text-slate-400">/ token</div>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2 mt-4 text-center">
+          <div class="bg-cream/60 rounded-lg py-2"><div class="text-[10px] text-slate-500 uppercase">Yield</div><div class="font-semibold text-sm">6.4%</div></div>
+          <div class="bg-cream/60 rounded-lg py-2"><div class="text-[10px] text-slate-500 uppercase">Annual</div><div class="font-semibold text-sm">9.9%</div></div>
+          <div class="bg-cream/60 rounded-lg py-2"><div class="text-[10px] text-slate-500 uppercase">Sold</div><div class="font-semibold text-sm">73%</div></div>
+        </div>
+        <div class="mt-4 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+          <div class="h-full brand-grad" style="width:73%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- card 2 -->
+    <div onclick="go('property')" class="cursor-pointer bg-white rounded-2xl overflow-hidden ring-soft hover:shadow-card transition">
+      <div class="prop-art art-batt w-full h-48"><span class="badge">LIVE</span><svg class="skyline" viewBox="0 0 400 180" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYEnd meet">
+    <g fill="rgba(255,255,255,.18)">
+      <rect x="40"  y="60"  width="320" height="120" rx="2"/>
+    </g>
+    <g fill="rgba(0,0,0,.4)">
+      <rect x="60"  y="20"  width="20" height="50"/>
+      <rect x="115" y="10"  width="20" height="60"/>
+      <rect x="265" y="10"  width="20" height="60"/>
+      <rect x="320" y="20"  width="20" height="50"/>
+    </g>
+    <g fill="rgba(255,210,140,.6)">
+      <rect x="65"  y="80"  width="5" height="6"/><rect x="78" y="80"  width="5" height="6"/><rect x="92" y="80"  width="5" height="6"/><rect x="106" y="80" width="5" height="6"/><rect x="120" y="80" width="5" height="6"/>
+      <rect x="135" y="80"  width="5" height="6"/><rect x="150" y="80" width="5" height="6"/><rect x="165" y="80" width="5" height="6"/><rect x="180" y="80" width="5" height="6"/><rect x="195" y="80" width="5" height="6"/>
+      <rect x="210" y="80"  width="5" height="6"/><rect x="225" y="80" width="5" height="6"/><rect x="240" y="80" width="5" height="6"/><rect x="255" y="80" width="5" height="6"/><rect x="270" y="80" width="5" height="6"/>
+      <rect x="285" y="80"  width="5" height="6"/><rect x="300" y="80" width="5" height="6"/><rect x="315" y="80" width="5" height="6"/><rect x="330" y="80" width="5" height="6"/><rect x="345" y="80" width="5" height="6"/>
+      <rect x="65"  y="100" width="5" height="6"/><rect x="92" y="100" width="5" height="6"/><rect x="135" y="100" width="5" height="6"/><rect x="180" y="100" width="5" height="6"/><rect x="225" y="100" width="5" height="6"/><rect x="270" y="100" width="5" height="6"/><rect x="315" y="100" width="5" height="6"/>
+      <rect x="78"  y="120" width="5" height="6"/><rect x="106" y="120" width="5" height="6"/><rect x="150" y="120" width="5" height="6"/><rect x="195" y="120" width="5" height="6"/><rect x="240" y="120" width="5" height="6"/><rect x="285" y="120" width="5" height="6"/><rect x="330" y="120" width="5" height="6"/>
+    </g>
+  </svg><span class="name">Battersea Power</span></div>
+      <div class="p-5">
+        <div class="flex items-start justify-between">
+          <div>
+            <div class="font-display text-lg leading-tight">Battersea Power Station</div>
+            <div class="text-xs text-slate-500">Wandsworth, SW8 · 2-bed</div>
+          </div>
+          <div class="text-right"><div class="font-display text-xl text-coral-500">£74.55</div><div class="text-xs text-emerald-600">+0.62%</div></div>
+        </div>
+        <div class="grid grid-cols-3 gap-2 mt-4 text-center">
+          <div class="bg-cream/60 rounded-lg py-2"><div class="text-[10px] text-slate-500 uppercase">Yield</div><div class="font-semibold text-sm">5.8%</div></div>
+          <div class="bg-cream/60 rounded-lg py-2"><div class="text-[10px] text-slate-500 uppercase">Annual</div><div class="font-semibold text-sm">11.2%</div></div>
+          <div class="bg-cream/60 rounded-lg py-2"><div class="text-[10px] text-slate-500 uppercase">Sold</div><div class="font-semibold text-sm">88%</div></div>
+        </div>
+        <div class="mt-4 h-1.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full brand-grad" style="width:88%"></div></div>
+      </div>
+    </div>
+
+    <!-- card 3 -->
+    <div onclick="go('property')" class="cursor-pointer bg-white rounded-2xl overflow-hidden ring-soft hover:shadow-card transition">
+      <div class="prop-art art-oak w-full h-48"><span class="badge">LIVE</span><svg class="skyline" viewBox="0 0 400 180" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYEnd meet">
+    <g fill="rgba(0,0,0,.35)">
+      <rect x="30"  y="100" width="100" height="80"/>
+      <rect x="135" y="80"  width="100" height="100"/>
+      <rect x="240" y="60"  width="120" height="120"/>
+    </g>
+    <g fill="rgba(0,0,0,.55)">
+      <polygon points="30,100 80,75 130,100"/>
+      <polygon points="135,80 185,55 235,80"/>
+    </g>
+    <g fill="rgba(255,230,180,.6)">
+      <rect x="50"  y="115" width="8" height="10"/><rect x="68" y="115" width="8" height="10"/><rect x="86" y="115" width="8" height="10"/><rect x="104" y="115" width="8" height="10"/>
+      <rect x="50"  y="140" width="8" height="10"/><rect x="86" y="140" width="8" height="10"/><rect x="104" y="140" width="8" height="10"/>
+      <rect x="155" y="95"  width="8" height="10"/><rect x="173" y="95" width="8" height="10"/><rect x="191" y="95" width="8" height="10"/><rect x="209" y="95" width="8" height="10"/>
+      <rect x="155" y="120" width="8" height="10"/><rect x="191" y="120" width="8" height="10"/>
+      <rect x="155" y="145" width="8" height="10"/><rect x="173" y="145" width="8" height="10"/><rect x="209" y="145" width="8" height="10"/>
+      <rect x="260" y="80"  width="9" height="10"/><rect x="280" y="80" width="9" height="10"/><rect x="300" y="80" width="9" height="10"/><rect x="320" y="80" width="9" height="10"/><rect x="340" y="80" width="9" height="10"/>
+      <rect x="260" y="105" width="9" height="10"/><rect x="300" y="105" width="9" height="10"/><rect x="340" y="105" width="9" height="10"/>
+      <rect x="280" y="130" width="9" height="10"/><rect x="320" y="130" width="9" height="10"/>
+      <rect x="260" y="155" width="9" height="10"/><rect x="300" y="155" width="9" height="10"/><rect x="340" y="155" width="9" height="10"/>
+    </g>
+  </svg><span class="name">Oakwood Place</span></div>
+      <div class="p-5">
+        <div class="flex items-start justify-between">
+          <div><div class="font-display text-lg leading-tight">Oakwood Place</div><div class="text-xs text-slate-500">Manchester, M3</div></div>
+          <div class="text-right"><div class="font-display text-xl text-coral-500">£49.10</div><div class="text-xs text-rose-500">-0.18%</div></div>
+        </div>
+        <div class="grid grid-cols-3 gap-2 mt-4 text-center">
+          <div class="bg-cream/60 rounded-lg py-2"><div class="text-[10px] text-slate-500 uppercase">Yield</div><div class="font-semibold text-sm">7.1%</div></div>
+          <div class="bg-cream/60 rounded-lg py-2"><div class="text-[10px] text-slate-500 uppercase">Annual</div><div class="font-semibold text-sm">9.4%</div></div>
+          <div class="bg-cream/60 rounded-lg py-2"><div class="text-[10px] text-slate-500 uppercase">Sold</div><div class="font-semibold text-sm">42%</div></div>
+        </div>
+        <div class="mt-4 h-1.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full brand-grad" style="width:42%"></div></div>
+      </div>
+    </div>
+
+    <!-- card 4 -->
+    <div onclick="go('property')" class="cursor-pointer bg-white rounded-2xl overflow-hidden ring-soft hover:shadow-card transition">
+      <div class="prop-art art-shard w-full h-48"><span class="badge">LIVE</span><svg class="skyline" viewBox="0 0 400 180" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYEnd meet">
+    <g fill="rgba(0,0,0,.4)">
+      <polygon points="170,180 230,180 215,5 185,5"/>
+      <rect x="80"  y="100" width="50" height="80"/>
+      <rect x="270" y="110" width="55" height="70"/>
+    </g>
+    <g fill="rgba(255,210,160,.55)">
+      <rect x="190" y="30"  width="4" height="5"/><rect x="200" y="30" width="4" height="5"/><rect x="210" y="30" width="4" height="5"/>
+      <rect x="190" y="50"  width="4" height="5"/><rect x="200" y="50" width="4" height="5"/><rect x="210" y="50" width="4" height="5"/>
+      <rect x="190" y="70"  width="4" height="5"/><rect x="200" y="70" width="4" height="5"/><rect x="210" y="70" width="4" height="5"/>
+      <rect x="188" y="90"  width="4" height="5"/><rect x="200" y="90" width="4" height="5"/><rect x="212" y="90" width="4" height="5"/>
+      <rect x="186" y="110" width="5" height="6"/><rect x="200" y="110" width="5" height="6"/><rect x="214" y="110" width="5" height="6"/>
+      <rect x="184" y="130" width="5" height="6"/><rect x="200" y="130" width="5" height="6"/><rect x="216" y="130" width="5" height="6"/>
+      <rect x="182" y="150" width="6" height="7"/><rect x="200" y="150" width="6" height="7"/><rect x="218" y="150" width="6" height="7"/>
+      <rect x="92"  y="115" width="5" height="6"/><rect x="108" y="115" width="5" height="6"/>
+      <rect x="92"  y="135" width="5" height="6"/><rect x="108" y="135" width="5" height="6"/>
+      <rect x="280" y="125" width="5" height="6"/><rect x="298" y="125" width="5" height="6"/><rect x="312" y="125" width="5" height="6"/>
+      <rect x="280" y="145" width="5" height="6"/><rect x="298" y="145" width="5" height="6"/>
+    </g>
+  </svg><span class="name">The Shard Residences</span></div>
+      <div class="p-5">
+        <div class="flex items-start justify-between">
+          <div><div class="font-display text-lg leading-tight">The Shard Residences</div><div class="text-xs text-slate-500">Southwark, SE1</div></div>
+          <div class="text-right"><div class="font-display text-xl text-coral-500">£108.10</div><div class="text-xs text-emerald-600">+1.22%</div></div>
+        </div>
+        <div class="grid grid-cols-3 gap-2 mt-4 text-center">
+          <div class="bg-cream/60 rounded-lg py-2"><div class="text-[10px] text-slate-500 uppercase">Yield</div><div class="font-semibold text-sm">4.8%</div></div>
+          <div class="bg-cream/60 rounded-lg py-2"><div class="text-[10px] text-slate-500 uppercase">Annual</div><div class="font-semibold text-sm">12.6%</div></div>
+          <div class="bg-cream/60 rounded-lg py-2"><div class="text-[10px] text-slate-500 uppercase">Sold</div><div class="font-semibold text-sm">96%</div></div>
+        </div>
+        <div class="mt-4 h-1.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full brand-grad" style="width:96%"></div></div>
+      </div>
+    </div>
+
+    <!-- card 5 -->
+    <div onclick="go('property')" class="cursor-pointer bg-white rounded-2xl overflow-hidden ring-soft hover:shadow-card transition">
+      <div class="prop-art art-brind w-full h-48"><span class="badge">LIVE</span><svg class="skyline" viewBox="0 0 400 180" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYEnd meet">
+    <g fill="rgba(0,0,0,.35)">
+      <rect x="0"   y="120" width="80"  height="60"/>
+      <rect x="80"  y="80"  width="90"  height="100"/>
+      <rect x="170" y="40"  width="60"  height="140"/>
+      <rect x="230" y="100" width="90"  height="80"/>
+      <rect x="320" y="70"  width="80"  height="110"/>
+    </g>
+    <g fill="rgba(255,225,175,.55)">
+      <rect x="15"  y="135" width="6" height="7"/><rect x="30" y="135" width="6" height="7"/><rect x="45" y="135" width="6" height="7"/><rect x="60" y="135" width="6" height="7"/>
+      <rect x="15"  y="155" width="6" height="7"/><rect x="45" y="155" width="6" height="7"/>
+      <rect x="92"  y="95"  width="7" height="8"/><rect x="110" y="95" width="7" height="8"/><rect x="128" y="95" width="7" height="8"/><rect x="146" y="95" width="7" height="8"/>
+      <rect x="92"  y="120" width="7" height="8"/><rect x="128" y="120" width="7" height="8"/>
+      <rect x="92"  y="145" width="7" height="8"/><rect x="110" y="145" width="7" height="8"/><rect x="146" y="145" width="7" height="8"/>
+      <rect x="180" y="60"  width="7" height="8"/><rect x="200" y="60" width="7" height="8"/><rect x="220" y="60" width="7" height="8"/>
+      <rect x="180" y="85"  width="7" height="8"/><rect x="220" y="85" width="7" height="8"/>
+      <rect x="180" y="110" width="7" height="8"/><rect x="200" y="110" width="7" height="8"/><rect x="220" y="110" width="7" height="8"/>
+      <rect x="180" y="135" width="7" height="8"/><rect x="220" y="135" width="7" height="8"/>
+      <rect x="180" y="160" width="7" height="8"/><rect x="200" y="160" width="7" height="8"/>
+      <rect x="245" y="115" width="7" height="8"/><rect x="265" y="115" width="7" height="8"/><rect x="285" y="115" width="7" height="8"/><rect x="305" y="115" width="7" height="8"/>
+      <rect x="245" y="140" width="7" height="8"/><rect x="285" y="140" width="7" height="8"/>
+      <rect x="335" y="85"  width="7" height="8"/><rect x="355" y="85" width="7" height="8"/><rect x="375" y="85" width="7" height="8"/>
+      <rect x="335" y="110" width="7" height="8"/><rect x="375" y="110" width="7" height="8"/>
+      <rect x="335" y="135" width="7" height="8"/><rect x="355" y="135" width="7" height="8"/><rect x="375" y="135" width="7" height="8"/>
+    </g>
+  </svg><span class="name">Brindleyplace</span></div>
+      <div class="p-5">
+        <div class="flex items-start justify-between">
+          <div><div class="font-display text-lg leading-tight">Brindleyplace Loft</div><div class="text-xs text-slate-500">Birmingham, B1</div></div>
+          <div class="text-right"><div class="font-display text-xl text-coral-500">£42.20</div><div class="text-xs text-emerald-600">+0.34%</div></div>
+        </div>
+        <div class="grid grid-cols-3 gap-2 mt-4 text-center">
+          <div class="bg-cream/60 rounded-lg py-2"><div class="text-[10px] text-slate-500 uppercase">Yield</div><div class="font-semibold text-sm">7.8%</div></div>
+          <div class="bg-cream/60 rounded-lg py-2"><div class="text-[10px] text-slate-500 uppercase">Annual</div><div class="font-semibold text-sm">10.2%</div></div>
+          <div class="bg-cream/60 rounded-lg py-2"><div class="text-[10px] text-slate-500 uppercase">Sold</div><div class="font-semibold text-sm">31%</div></div>
+        </div>
+        <div class="mt-4 h-1.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full brand-grad" style="width:31%"></div></div>
+      </div>
+    </div>
+
+    <!-- card 6 -->
+    <div onclick="go('property')" class="cursor-pointer bg-white rounded-2xl overflow-hidden ring-soft hover:shadow-card transition">
+      <div class="prop-art art-royal w-full h-48"><span class="badge">LIVE</span><svg class="skyline" viewBox="0 0 400 180" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYEnd meet">
+    <g fill="rgba(0,0,0,.35)">
+      <rect x="20"  y="90"  width="80" height="90"/>
+      <rect x="105" y="70"  width="70" height="110"/>
+      <rect x="180" y="50"  width="60" height="130"/>
+      <rect x="245" y="80"  width="75" height="100"/>
+      <rect x="325" y="100" width="65" height="80"/>
+    </g>
+    <path d="M0 178 C 50 165, 100 175, 200 168 S 350 178, 400 170 L 400 180 L 0 180 Z" fill="rgba(255,255,255,.15)"/>
+    <g fill="rgba(255,225,175,.5)">
+      <rect x="35"  y="105" width="6" height="7"/><rect x="50" y="105" width="6" height="7"/><rect x="65" y="105" width="6" height="7"/><rect x="80" y="105" width="6" height="7"/>
+      <rect x="35"  y="130" width="6" height="7"/><rect x="65" y="130" width="6" height="7"/>
+      <rect x="35"  y="155" width="6" height="7"/><rect x="50" y="155" width="6" height="7"/><rect x="80" y="155" width="6" height="7"/>
+      <rect x="118" y="85"  width="7" height="8"/><rect x="138" y="85" width="7" height="8"/><rect x="158" y="85" width="7" height="8"/>
+      <rect x="118" y="110" width="7" height="8"/><rect x="158" y="110" width="7" height="8"/>
+      <rect x="118" y="135" width="7" height="8"/><rect x="138" y="135" width="7" height="8"/>
+      <rect x="118" y="160" width="7" height="8"/><rect x="158" y="160" width="7" height="8"/>
+      <rect x="190" y="65"  width="6" height="7"/><rect x="208" y="65" width="6" height="7"/><rect x="226" y="65" width="6" height="7"/>
+      <rect x="190" y="90"  width="6" height="7"/><rect x="226" y="90" width="6" height="7"/>
+      <rect x="190" y="115" width="6" height="7"/><rect x="208" y="115" width="6" height="7"/><rect x="226" y="115" width="6" height="7"/>
+      <rect x="190" y="140" width="6" height="7"/><rect x="226" y="140" width="6" height="7"/>
+      <rect x="190" y="165" width="6" height="7"/><rect x="208" y="165" width="6" height="7"/>
+      <rect x="258" y="95"  width="7" height="8"/><rect x="278" y="95" width="7" height="8"/><rect x="298" y="95" width="7" height="8"/>
+      <rect x="258" y="120" width="7" height="8"/><rect x="298" y="120" width="7" height="8"/>
+      <rect x="258" y="145" width="7" height="8"/><rect x="278" y="145" width="7" height="8"/>
+      <rect x="338" y="115" width="7" height="8"/><rect x="358" y="115" width="7" height="8"/><rect x="378" y="115" width="7" height="8"/>
+      <rect x="338" y="140" width="7" height="8"/><rect x="378" y="140" width="7" height="8"/>
+    </g>
+  </svg><span class="name">Royal Wharf</span></div>
+      <div class="p-5">
+        <div class="flex items-start justify-between">
+          <div><div class="font-display text-lg leading-tight">Royal Wharf</div><div class="text-xs text-slate-500">Newham, E16</div></div>
+          <div class="text-right"><div class="font-display text-xl text-coral-500">£61.40</div><div class="text-xs text-emerald-600">+0.21%</div></div>
+        </div>
+        <div class="grid grid-cols-3 gap-2 mt-4 text-center">
+          <div class="bg-cream/60 rounded-lg py-2"><div class="text-[10px] text-slate-500 uppercase">Yield</div><div class="font-semibold text-sm">6.0%</div></div>
+          <div class="bg-cream/60 rounded-lg py-2"><div class="text-[10px] text-slate-500 uppercase">Annual</div><div class="font-semibold text-sm">9.1%</div></div>
+          <div class="bg-cream/60 rounded-lg py-2"><div class="text-[10px] text-slate-500 uppercase">Sold</div><div class="font-semibold text-sm">67%</div></div>
+        </div>
+        <div class="mt-4 h-1.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full brand-grad" style="width:67%"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- =================================================== PROPERTY DETAILS =================================================== -->
+<section id="view-property" class="view">
+  <button onclick="go('properties')" class="text-xs text-slate-500 hover:text-navy-800 mb-4">← Back to properties</button>
+
+  <div class="grid grid-cols-12 gap-6">
+    <div class="col-span-12 lg:col-span-8">
+      <!-- gallery -->
+      <div class="grid grid-cols-4 grid-rows-2 gap-2 h-[420px] rounded-2xl overflow-hidden">
+        <div class="prop-art art-hayes col-span-2 row-span-2 w-full h-full"><span class="badge">LIVE</span><svg class="skyline" viewBox="0 0 400 180" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYEnd meet">
+    <g fill="rgba(0,0,0,.35)">
+      <rect x="20"  y="80"  width="55"  height="100"/>
+      <rect x="80"  y="50"  width="70"  height="130"/>
+      <rect x="155" y="30"  width="80"  height="150"/>
+      <rect x="240" y="60"  width="60"  height="120"/>
+      <rect x="305" y="90"  width="75"  height="90"/>
+    </g>
+    <g fill="rgba(255,220,180,.55)">
+      <rect x="92"  y="65"  width="6" height="6"/><rect x="105" y="65"  width="6" height="6"/><rect x="118" y="65"  width="6" height="6"/>
+      <rect x="92"  y="85"  width="6" height="6"/><rect x="118" y="85"  width="6" height="6"/>
+      <rect x="92"  y="105" width="6" height="6"/><rect x="105" y="105" width="6" height="6"/>
+      <rect x="170" y="50"  width="7" height="7"/><rect x="187" y="50"  width="7" height="7"/><rect x="204" y="50"  width="7" height="7"/>
+      <rect x="170" y="70"  width="7" height="7"/><rect x="204" y="70"  width="7" height="7"/>
+      <rect x="170" y="90"  width="7" height="7"/><rect x="187" y="90"  width="7" height="7"/>
+      <rect x="170" y="110" width="7" height="7"/><rect x="187" y="110" width="7" height="7"/><rect x="204" y="110" width="7" height="7"/>
+      <rect x="252" y="78"  width="6" height="6"/><rect x="266" y="78"  width="6" height="6"/><rect x="280" y="78"  width="6" height="6"/>
+      <rect x="252" y="98"  width="6" height="6"/><rect x="280" y="98"  width="6" height="6"/>
+    </g>
+  </svg><span class="name">Hayes Village</span></div>
+        <div class="prop-art art-hayes w-full h-full"><span class="badge">LIVE</span><svg class="skyline" viewBox="0 0 400 180" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYEnd meet">
+    <g fill="rgba(0,0,0,.35)">
+      <rect x="20"  y="80"  width="55"  height="100"/>
+      <rect x="80"  y="50"  width="70"  height="130"/>
+      <rect x="155" y="30"  width="80"  height="150"/>
+      <rect x="240" y="60"  width="60"  height="120"/>
+      <rect x="305" y="90"  width="75"  height="90"/>
+    </g>
+    <g fill="rgba(255,220,180,.55)">
+      <rect x="92"  y="65"  width="6" height="6"/><rect x="105" y="65"  width="6" height="6"/><rect x="118" y="65"  width="6" height="6"/>
+      <rect x="92"  y="85"  width="6" height="6"/><rect x="118" y="85"  width="6" height="6"/>
+      <rect x="92"  y="105" width="6" height="6"/><rect x="105" y="105" width="6" height="6"/>
+      <rect x="170" y="50"  width="7" height="7"/><rect x="187" y="50"  width="7" height="7"/><rect x="204" y="50"  width="7" height="7"/>
+      <rect x="170" y="70"  width="7" height="7"/><rect x="204" y="70"  width="7" height="7"/>
+      <rect x="170" y="90"  width="7" height="7"/><rect x="187" y="90"  width="7" height="7"/>
+      <rect x="170" y="110" width="7" height="7"/><rect x="187" y="110" width="7" height="7"/><rect x="204" y="110" width="7" height="7"/>
+      <rect x="252" y="78"  width="6" height="6"/><rect x="266" y="78"  width="6" height="6"/><rect x="280" y="78"  width="6" height="6"/>
+      <rect x="252" y="98"  width="6" height="6"/><rect x="280" y="98"  width="6" height="6"/>
+    </g>
+  </svg><span class="name">Hayes Village · interior</span></div>
+        <div class="prop-art art-hayes w-full h-full"><span class="badge">LIVE</span><svg class="skyline" viewBox="0 0 400 180" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYEnd meet">
+    <g fill="rgba(0,0,0,.35)">
+      <rect x="20"  y="80"  width="55"  height="100"/>
+      <rect x="80"  y="50"  width="70"  height="130"/>
+      <rect x="155" y="30"  width="80"  height="150"/>
+      <rect x="240" y="60"  width="60"  height="120"/>
+      <rect x="305" y="90"  width="75"  height="90"/>
+    </g>
+    <g fill="rgba(255,220,180,.55)">
+      <rect x="92"  y="65"  width="6" height="6"/><rect x="105" y="65"  width="6" height="6"/><rect x="118" y="65"  width="6" height="6"/>
+      <rect x="92"  y="85"  width="6" height="6"/><rect x="118" y="85"  width="6" height="6"/>
+      <rect x="92"  y="105" width="6" height="6"/><rect x="105" y="105" width="6" height="6"/>
+      <rect x="170" y="50"  width="7" height="7"/><rect x="187" y="50"  width="7" height="7"/><rect x="204" y="50"  width="7" height="7"/>
+      <rect x="170" y="70"  width="7" height="7"/><rect x="204" y="70"  width="7" height="7"/>
+      <rect x="170" y="90"  width="7" height="7"/><rect x="187" y="90"  width="7" height="7"/>
+      <rect x="170" y="110" width="7" height="7"/><rect x="187" y="110" width="7" height="7"/><rect x="204" y="110" width="7" height="7"/>
+      <rect x="252" y="78"  width="6" height="6"/><rect x="266" y="78"  width="6" height="6"/><rect x="280" y="78"  width="6" height="6"/>
+      <rect x="252" y="98"  width="6" height="6"/><rect x="280" y="98"  width="6" height="6"/>
+    </g>
+  </svg><span class="name">Hayes Village · kitchen</span></div>
+        <div class="prop-art art-hayes w-full h-full"><span class="badge">LIVE</span><svg class="skyline" viewBox="0 0 400 180" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYEnd meet">
+    <g fill="rgba(0,0,0,.35)">
+      <rect x="20"  y="80"  width="55"  height="100"/>
+      <rect x="80"  y="50"  width="70"  height="130"/>
+      <rect x="155" y="30"  width="80"  height="150"/>
+      <rect x="240" y="60"  width="60"  height="120"/>
+      <rect x="305" y="90"  width="75"  height="90"/>
+    </g>
+    <g fill="rgba(255,220,180,.55)">
+      <rect x="92"  y="65"  width="6" height="6"/><rect x="105" y="65"  width="6" height="6"/><rect x="118" y="65"  width="6" height="6"/>
+      <rect x="92"  y="85"  width="6" height="6"/><rect x="118" y="85"  width="6" height="6"/>
+      <rect x="92"  y="105" width="6" height="6"/><rect x="105" y="105" width="6" height="6"/>
+      <rect x="170" y="50"  width="7" height="7"/><rect x="187" y="50"  width="7" height="7"/><rect x="204" y="50"  width="7" height="7"/>
+      <rect x="170" y="70"  width="7" height="7"/><rect x="204" y="70"  width="7" height="7"/>
+      <rect x="170" y="90"  width="7" height="7"/><rect x="187" y="90"  width="7" height="7"/>
+      <rect x="170" y="110" width="7" height="7"/><rect x="187" y="110" width="7" height="7"/><rect x="204" y="110" width="7" height="7"/>
+      <rect x="252" y="78"  width="6" height="6"/><rect x="266" y="78"  width="6" height="6"/><rect x="280" y="78"  width="6" height="6"/>
+      <rect x="252" y="98"  width="6" height="6"/><rect x="280" y="98"  width="6" height="6"/>
+    </g>
+  </svg><span class="name">Hayes Village · bedroom</span></div>
+        <div class="prop-art art-hayes w-full h-full"><span class="badge">LIVE</span><svg class="skyline" viewBox="0 0 400 180" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYEnd meet">
+    <g fill="rgba(0,0,0,.35)">
+      <rect x="20"  y="80"  width="55"  height="100"/>
+      <rect x="80"  y="50"  width="70"  height="130"/>
+      <rect x="155" y="30"  width="80"  height="150"/>
+      <rect x="240" y="60"  width="60"  height="120"/>
+      <rect x="305" y="90"  width="75"  height="90"/>
+    </g>
+    <g fill="rgba(255,220,180,.55)">
+      <rect x="92"  y="65"  width="6" height="6"/><rect x="105" y="65"  width="6" height="6"/><rect x="118" y="65"  width="6" height="6"/>
+      <rect x="92"  y="85"  width="6" height="6"/><rect x="118" y="85"  width="6" height="6"/>
+      <rect x="92"  y="105" width="6" height="6"/><rect x="105" y="105" width="6" height="6"/>
+      <rect x="170" y="50"  width="7" height="7"/><rect x="187" y="50"  width="7" height="7"/><rect x="204" y="50"  width="7" height="7"/>
+      <rect x="170" y="70"  width="7" height="7"/><rect x="204" y="70"  width="7" height="7"/>
+      <rect x="170" y="90"  width="7" height="7"/><rect x="187" y="90"  width="7" height="7"/>
+      <rect x="170" y="110" width="7" height="7"/><rect x="187" y="110" width="7" height="7"/><rect x="204" y="110" width="7" height="7"/>
+      <rect x="252" y="78"  width="6" height="6"/><rect x="266" y="78"  width="6" height="6"/><rect x="280" y="78"  width="6" height="6"/>
+      <rect x="252" y="98"  width="6" height="6"/><rect x="280" y="98"  width="6" height="6"/>
+    </g>
+  </svg><span class="name">Hayes Village · living</span></div>
+      </div>
+
+      <div class="mt-6 flex items-start justify-between">
+        <div>
+          <span class="chip brand-grad text-white">FEATURED · HAYE-01</span>
+          <h1 class="font-display text-4xl mt-3">Hayes Village</h1>
+          <p class="text-slate-500 text-sm mt-1">Blyth Road, Hayes, UB3 1HA · 1-bed apartment · Build-to-rent</p>
+        </div>
+        <div class="flex gap-2">
+          <button class="px-4 py-2 bg-white border border-slate-200 rounded-lg text-sm">Save</button>
+          <button class="px-4 py-2 bg-white border border-slate-200 rounded-lg text-sm">Share</button>
+        </div>
+      </div>
+
+      <!-- tabs -->
+      <div class="mt-8 border-b border-slate-200 flex gap-8 text-sm font-medium">
+        <a class="pb-3 border-b-2 border-coral-500 text-coral-600">Overview</a>
+        <a class="pb-3 text-slate-500">Financials</a>
+        <a class="pb-3 text-slate-500">SPV & Title</a>
+        <a class="pb-3 text-slate-500">Documents (12)</a>
+        <a class="pb-3 text-slate-500">Tenant info</a>
+      </div>
+
+      <div class="mt-6 prose max-w-none">
+        <p class="text-slate-700 leading-relaxed">Newly built, professionally managed 1-bedroom apartment in Hayes Village — a flagship Barratt Homes regeneration scheme adjacent to the Elizabeth Line. Property is currently let on a 2-year AST at £1,650 PCM with a credit-checked corporate tenant. Title is held in <b>HAYE-01 Ltd</b>, a UK SPV ring-fenced from platform liabilities.</p>
+      </div>
+
+      <!-- key facts -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6">
+        <div class="stat-card"><div class="text-xs text-slate-500">Property Value</div><div class="font-display text-xl mt-1">£345,000</div><div class="text-xs text-slate-400">Hometrack AVM · Apr 2026</div></div>
+        <div class="stat-card"><div class="text-xs text-slate-500">Tokens Issued</div><div class="font-display text-xl mt-1">2,760</div><div class="text-xs text-slate-400">£50 each · 40% of equity</div></div>
+        <div class="stat-card"><div class="text-xs text-slate-500">Gross Rent (mo)</div><div class="font-display text-xl mt-1">£1,650</div><div class="text-xs text-slate-400">2yr AST · Mar 2027</div></div>
+        <div class="stat-card"><div class="text-xs text-slate-500">EPC Rating</div><div class="font-display text-xl mt-1">B</div><div class="text-xs text-slate-400">81 / 100</div></div>
+      </div>
+
+      <!-- price chart placeholder -->
+      <div class="mt-6 bg-white rounded-2xl ring-soft p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-display text-xl">Price history</h3>
+          <div class="flex gap-1 text-xs">
+            <button class="px-2 py-1 rounded bg-slate-100">1M</button>
+            <button class="px-2 py-1 rounded bg-coral-500 text-white">3M</button>
+            <button class="px-2 py-1 rounded bg-slate-100">1Y</button>
+            <button class="px-2 py-1 rounded bg-slate-100">All</button>
+          </div>
+        </div>
+        <svg viewBox="0 0 800 200" class="w-full h-44">
+          <defs>
+            <linearGradient id="g1" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0" stop-color="#FF4438" stop-opacity=".25"/>
+              <stop offset="1" stop-color="#FF4438" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <path d="M0,140 C80,120 120,150 200,130 S360,80 440,90 600,40 800,55 L800,200 L0,200 Z" fill="url(#g1)"/>
+          <path d="M0,140 C80,120 120,150 200,130 S360,80 440,90 600,40 800,55" stroke="#FF4438" stroke-width="2.5" fill="none"/>
+          <g font-size="10" fill="#94a3b8">
+            <text x="0" y="195">Jan</text><text x="200" y="195">Feb</text><text x="400" y="195">Mar</text><text x="600" y="195">Apr</text>
+          </g>
+        </svg>
+      </div>
+
+      <!-- documents -->
+      <div class="mt-6 bg-white rounded-2xl ring-soft p-6">
+        <h3 class="font-display text-xl mb-4">Due diligence pack</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+          <div class="flex items-center justify-between p-3 hover:bg-slate-50 rounded-lg cursor-pointer">
+            <div class="flex items-center gap-3"><div class="w-9 h-9 bg-coral-50 rounded-lg flex items-center justify-center text-coral-500">📄</div><div><div class="text-sm font-semibold">SPV Articles of Association</div><div class="text-xs text-slate-400">PDF · 412 KB</div></div></div>
+            <span class="text-slate-400 text-xs">↓</span>
+          </div>
+          <div class="flex items-center justify-between p-3 hover:bg-slate-50 rounded-lg cursor-pointer">
+            <div class="flex items-center gap-3"><div class="w-9 h-9 bg-coral-50 rounded-lg flex items-center justify-center text-coral-500">📄</div><div><div class="text-sm font-semibold">HM Land Registry title</div><div class="text-xs text-slate-400">PDF · 88 KB</div></div></div>
+            <span class="text-slate-400 text-xs">↓</span>
+          </div>
+          <div class="flex items-center justify-between p-3 hover:bg-slate-50 rounded-lg cursor-pointer">
+            <div class="flex items-center gap-3"><div class="w-9 h-9 bg-coral-50 rounded-lg flex items-center justify-center text-coral-500">📄</div><div><div class="text-sm font-semibold">RICS valuation report</div><div class="text-xs text-slate-400">PDF · 1.2 MB</div></div></div>
+            <span class="text-slate-400 text-xs">↓</span>
+          </div>
+          <div class="flex items-center justify-between p-3 hover:bg-slate-50 rounded-lg cursor-pointer">
+            <div class="flex items-center gap-3"><div class="w-9 h-9 bg-coral-50 rounded-lg flex items-center justify-center text-coral-500">📄</div><div><div class="text-sm font-semibold">AST tenancy agreement</div><div class="text-xs text-slate-400">PDF · 240 KB</div></div></div>
+            <span class="text-slate-400 text-xs">↓</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- buy panel sticky -->
+    <aside class="col-span-12 lg:col-span-4">
+      <div class="bg-white rounded-2xl ring-soft p-6 sticky top-6">
+        <div class="flex items-center justify-between">
+          <div class="text-xs text-slate-500">Token price</div>
+          <span class="chip bg-emerald-50 text-emerald-700"><span class="pulse-dot"></span> Live · 73% sold</span>
+        </div>
+        <div class="font-display text-5xl mt-2">£50<span class="text-base text-slate-400 font-sans"> /token</span></div>
+
+        <div class="grid grid-cols-2 gap-3 mt-5">
+          <div class="bg-cream/70 rounded-lg p-3"><div class="text-xs text-slate-500">Projected return</div><div class="font-display text-xl">9.9%</div></div>
+          <div class="bg-cream/70 rounded-lg p-3"><div class="text-xs text-slate-500">Rental yield</div><div class="font-display text-xl">6.4%</div></div>
+        </div>
+
+        <div class="mt-5">
+          <div class="flex justify-between text-xs text-slate-500 mb-1"><span>Sold: 2,015 / 2,760</span><span>73%</span></div>
+          <div class="h-2 bg-slate-100 rounded-full overflow-hidden"><div class="h-full brand-grad" style="width:73%"></div></div>
+        </div>
+
+        <button onclick="go('invest')" class="w-full mt-6 brand-grad text-white py-3.5 rounded-xl font-semibold shadow-pop">Buy tokens</button>
+        <button onclick="go('market')" class="w-full mt-2 bg-white border border-coral-500 text-coral-600 py-3 rounded-xl font-semibold">Sell on marketplace</button>
+
+        <div class="mt-4 text-xs text-slate-500 leading-relaxed">
+          By investing you accept the <a class="text-coral-600 underline">Risk warning</a>. SPV ownership · daily rent distribution · 24/7 secondary market.
+        </div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+
+<!-- =================================================== INVESTMENT FLOW =================================================== -->
+<section id="view-invest" class="view">
+  <button onclick="go('property')" class="text-xs text-slate-500 hover:text-navy-800 mb-4">← Back</button>
+
+  <!-- progress -->
+  <div class="flex items-center gap-3 max-w-3xl mx-auto mb-10">
+    <div class="step-dot done">✓</div><div class="text-xs font-semibold">Browse</div>
+    <div class="progress-line"><span class="fill" style="width:100%"></span></div>
+    <div class="step-dot done">✓</div><div class="text-xs font-semibold">DD</div>
+    <div class="progress-line"><span class="fill" style="width:100%"></span></div>
+    <div class="step-dot active">3</div><div class="text-xs font-semibold text-coral-600">Order</div>
+    <div class="progress-line"><span class="fill" style="width:0%"></span></div>
+    <div class="step-dot todo">4</div><div class="text-xs font-semibold text-slate-400">Checkout</div>
+    <div class="progress-line"><span class="fill" style="width:0%"></span></div>
+    <div class="step-dot todo">5</div><div class="text-xs font-semibold text-slate-400">Settled</div>
+  </div>
+
+  <div class="grid grid-cols-12 gap-6 max-w-5xl mx-auto">
+    <div class="col-span-12 lg:col-span-7">
+      <div class="bg-white rounded-2xl ring-soft p-7">
+        <h2 class="font-display text-2xl">Place buy order</h2>
+        <p class="text-sm text-slate-500 mt-1">HAYE-01 · Hayes Village</p>
+
+        <!-- order type -->
+        <div class="mt-6">
+          <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Order type</div>
+          <div class="grid grid-cols-2 gap-2">
+            <button class="brand-grad text-white py-2.5 rounded-lg text-sm font-semibold">Market order</button>
+            <button class="bg-white border border-slate-200 py-2.5 rounded-lg text-sm">Limit order</button>
+          </div>
+        </div>
+
+        <!-- quantity -->
+        <div class="mt-6">
+          <div class="flex justify-between mb-2"><div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Tokens</div><div class="text-xs text-slate-400">Min 1 · Max 745 available</div></div>
+          <div class="flex items-stretch border border-slate-200 rounded-lg overflow-hidden">
+            <button class="px-4 bg-slate-50 hover:bg-slate-100 font-bold">−</button>
+            <input value="20" class="flex-1 text-center font-display text-2xl py-3 outline-none">
+            <button class="px-4 bg-slate-50 hover:bg-slate-100 font-bold">+</button>
+          </div>
+          <div class="flex gap-2 mt-2">
+            <button class="text-xs px-3 py-1 rounded-full bg-slate-100">1</button>
+            <button class="text-xs px-3 py-1 rounded-full bg-slate-100">10</button>
+            <button class="text-xs px-3 py-1 rounded-full bg-coral-500 text-white">20</button>
+            <button class="text-xs px-3 py-1 rounded-full bg-slate-100">50</button>
+            <button class="text-xs px-3 py-1 rounded-full bg-slate-100">100</button>
+            <button class="text-xs px-3 py-1 rounded-full bg-slate-100">Max</button>
+          </div>
+        </div>
+
+        <!-- payment method -->
+        <div class="mt-6">
+          <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Pay with</div>
+          <div class="space-y-2">
+            <label class="flex items-center gap-3 p-3 border border-coral-500 bg-coral-50/40 rounded-lg cursor-pointer">
+              <input type="radio" name="pay" checked class="accent-coral-500">
+              <div class="flex-1"><div class="text-sm font-semibold">Wallet balance</div><div class="text-xs text-slate-500">£1,420.00 available</div></div>
+              <div class="text-sm font-semibold">FREE</div>
+            </label>
+            <label class="flex items-center gap-3 p-3 border border-slate-200 rounded-lg cursor-pointer">
+              <input type="radio" name="pay" class="accent-coral-500">
+              <div class="flex-1"><div class="text-sm font-semibold">Open Banking (TrueLayer)</div><div class="text-xs text-slate-500">Instant · settles in seconds</div></div>
+              <div class="text-sm font-semibold">FREE</div>
+            </label>
+            <label class="flex items-center gap-3 p-3 border border-slate-200 rounded-lg cursor-pointer">
+              <input type="radio" name="pay" class="accent-coral-500">
+              <div class="flex-1"><div class="text-sm font-semibold">Debit / Credit card</div><div class="text-xs text-slate-500">Visa, Mastercard, Amex</div></div>
+              <div class="text-sm font-semibold">+1.4%</div>
+            </label>
+          </div>
+        </div>
+
+        <!-- SEIS -->
+        <label class="flex items-center gap-3 mt-6 p-4 bg-cream/60 rounded-xl cursor-pointer">
+          <input type="checkbox" checked class="accent-coral-500 w-4 h-4">
+          <div class="flex-1">
+            <div class="text-sm font-semibold">Apply for SEIS tax relief</div>
+            <div class="text-xs text-slate-500">Up to £500 income tax saved on this order. Auto-files SEIS3.</div>
+          </div>
+          <span class="chip bg-emerald-100 text-emerald-700">Eligible</span>
+        </label>
+      </div>
+    </div>
+
+    <!-- order summary -->
+    <aside class="col-span-12 lg:col-span-5">
+      <div class="bg-navy-800 text-white rounded-2xl p-7 sticky top-6">
+        <h3 class="font-display text-xl">Order summary</h3>
+        <div class="mt-5 flex items-center gap-3">
+          <div class="prop-art art-hayes w-14 h-14 rounded-lg"><span class="name" style="font-size:9px;bottom:2px;left:4px;right:4px">HAYE-01</span></div>
+          <div><div class="font-semibold text-sm">Hayes Village</div><div class="text-xs text-white/60">HAYE-01 · Hayes UB3</div></div>
+        </div>
+
+        <div class="mt-6 space-y-3 text-sm">
+          <div class="flex justify-between"><span class="text-white/70">Tokens</span><span>20</span></div>
+          <div class="flex justify-between"><span class="text-white/70">Price / token</span><span>£50.00</span></div>
+          <div class="flex justify-between"><span class="text-white/70">Subtotal</span><span>£1,000.00</span></div>
+          <div class="flex justify-between"><span class="text-white/70">Marketplace fee (3%)</span><span>£30.00</span></div>
+          <div class="flex justify-between text-emerald-400"><span>SEIS relief (est.)</span><span>−£500.00</span></div>
+          <div class="border-t border-white/10 my-3"></div>
+          <div class="flex justify-between font-display text-2xl"><span>Total today</span><span>£1,030.00</span></div>
+          <div class="flex justify-between text-xs text-white/60"><span>Net cost after SEIS</span><span>£530.00</span></div>
+        </div>
+
+        <button onclick="go('checkout')" class="w-full mt-6 brand-grad py-3.5 rounded-xl font-semibold shadow-pop">Continue to checkout →</button>
+        <p class="text-[11px] text-white/50 mt-3 leading-relaxed">Capital at risk. Past performance no guide to future returns. SPV liability ring-fenced. Secondary-market liquidity not guaranteed.</p>
+      </div>
+    </aside>
+  </div>
+</section>
+
+
+<!-- =================================================== CHECKOUT =================================================== -->
+<section id="view-checkout" class="view">
+  <button onclick="go('invest')" class="text-xs text-slate-500 hover:text-navy-800 mb-4">← Back</button>
+
+  <div class="flex items-center gap-3 max-w-3xl mx-auto mb-10">
+    <div class="step-dot done">✓</div><div class="text-xs font-semibold">Browse</div>
+    <div class="progress-line"><span class="fill" style="width:100%"></span></div>
+    <div class="step-dot done">✓</div><div class="text-xs font-semibold">DD</div>
+    <div class="progress-line"><span class="fill" style="width:100%"></span></div>
+    <div class="step-dot done">✓</div><div class="text-xs font-semibold">Order</div>
+    <div class="progress-line"><span class="fill" style="width:100%"></span></div>
+    <div class="step-dot active">4</div><div class="text-xs font-semibold text-coral-600">Checkout</div>
+    <div class="progress-line"><span class="fill" style="width:0%"></span></div>
+    <div class="step-dot todo">5</div><div class="text-xs font-semibold text-slate-400">Settled</div>
+  </div>
+
+  <div class="max-w-3xl mx-auto">
+    <div class="bg-white rounded-2xl ring-soft p-8">
+      <div class="flex items-center justify-between">
+        <h2 class="font-display text-3xl">Confirm & sign</h2>
+        <span class="chip bg-emerald-50 text-emerald-700"><span class="pulse-dot"></span>Algorand mainnet</span>
+      </div>
+
+      <!-- summary -->
+      <div class="mt-6 grid grid-cols-2 gap-x-8 gap-y-4 p-5 bg-cream/60 rounded-xl">
+        <div><div class="text-xs text-slate-500">Asset</div><div class="font-semibold">HAYE-01 · Hayes Village</div></div>
+        <div><div class="text-xs text-slate-500">SPV</div><div class="font-semibold">Hayes Village SPV Ltd · 14572198</div></div>
+        <div><div class="text-xs text-slate-500">Tokens</div><div class="font-semibold">20 (0.7246% of equity)</div></div>
+        <div><div class="text-xs text-slate-500">Settlement window</div><div class="font-semibold">~2.4 seconds</div></div>
+        <div><div class="text-xs text-slate-500">Total charge</div><div class="font-semibold text-coral-600 text-lg">£1,030.00</div></div>
+        <div><div class="text-xs text-slate-500">Wallet</div><div class="font-mono text-xs">7HZQ…M4XU</div></div>
+      </div>
+
+      <!-- legal acks -->
+      <div class="mt-6 space-y-3">
+        <label class="flex items-start gap-3 cursor-pointer">
+          <input type="checkbox" checked class="accent-coral-500 mt-0.5 w-4 h-4">
+          <span class="text-sm text-slate-700">I have read the <a class="text-coral-600 underline">Risk warning</a> and the <a class="text-coral-600 underline">Key Information Document</a> for this asset.</span>
+        </label>
+        <label class="flex items-start gap-3 cursor-pointer">
+          <input type="checkbox" checked class="accent-coral-500 mt-0.5 w-4 h-4">
+          <span class="text-sm text-slate-700">I confirm I am a <b>Restricted Investor</b> and I will not invest more than 10% of my net assets in high-risk investments.</span>
+        </label>
+        <label class="flex items-start gap-3 cursor-pointer">
+          <input type="checkbox" class="accent-coral-500 mt-0.5 w-4 h-4">
+          <span class="text-sm text-slate-700">Sign settlement instruction with biometric on next step.</span>
+        </label>
+      </div>
+
+      <button onclick="settleOrder()" class="w-full mt-7 brand-grad text-white py-4 rounded-xl font-semibold shadow-pop text-lg">Confirm & sign with Face ID</button>
+
+      <div id="settle-status" class="hidden mt-6 p-5 rounded-xl bg-emerald-50 border border-emerald-200">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-emerald-500 text-white flex items-center justify-center text-lg">✓</div>
+          <div>
+            <div class="font-semibold text-emerald-800">Order settled in 2.4s</div>
+            <div class="text-xs text-emerald-700">Tx: <span class="font-mono">XK4P…9N2H</span> · view on AlgoExplorer</div>
+          </div>
+          <button onclick="go('portfolio')" class="ml-auto bg-emerald-600 text-white px-4 py-2 rounded-lg text-sm font-semibold">View portfolio</button>
+        </div>
+      </div>
+
+      <p class="text-xs text-slate-500 mt-4 text-center">By confirming you create a binding contract for purchase. Funds held in segregated client account until token mint completes on Algorand.</p>
+    </div>
+  </div>
+</section>
+
+
+<!-- =================================================== SECONDARY MARKETPLACE =================================================== -->
+<section id="view-market" class="view">
+  <div class="flex items-center justify-between mb-6">
+    <div>
+      <h1 class="font-display text-4xl">Marketplace</h1>
+      <p class="text-slate-500 text-sm mt-1">Live secondary market · 24/7 · settles in seconds on Algorand</p>
+    </div>
+    <div class="flex items-center gap-3">
+      <span class="chip bg-emerald-50 text-emerald-700"><span class="pulse-dot"></span>Live · 23 active orders</span>
+      <select class="bg-white border border-slate-200 rounded-lg px-3 py-2 text-sm">
+        <option>HAYE-01 · Hayes Village</option><option>BAT-22</option><option>SHRD-04</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-12 gap-6">
+    <!-- chart -->
+    <div class="col-span-12 lg:col-span-8 bg-white rounded-2xl ring-soft p-6">
+      <div class="flex items-end justify-between mb-4">
+        <div>
+          <div class="text-xs text-slate-500">HAYE-01 · last trade</div>
+          <div class="font-display text-4xl">£52.30 <span class="text-emerald-600 text-base">+0.41%</span></div>
+        </div>
+        <div class="flex gap-1 text-xs">
+          <button class="px-2 py-1 rounded bg-slate-100">1H</button>
+          <button class="px-2 py-1 rounded bg-coral-500 text-white">1D</button>
+          <button class="px-2 py-1 rounded bg-slate-100">1W</button>
+          <button class="px-2 py-1 rounded bg-slate-100">1M</button>
+        </div>
+      </div>
+      <svg viewBox="0 0 800 240" class="w-full h-56">
+        <defs><linearGradient id="g2" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#22c55e" stop-opacity=".25"/><stop offset="1" stop-color="#22c55e" stop-opacity="0"/></linearGradient></defs>
+        <path d="M0,180 L40,170 L80,175 L120,160 L160,165 L200,150 L240,155 L280,140 L320,148 L360,130 L400,125 L440,135 L480,118 L520,120 L560,110 L600,100 L640,108 L680,90 L720,85 L760,80 L800,72 L800,240 L0,240 Z" fill="url(#g2)"/>
+        <path d="M0,180 L40,170 L80,175 L120,160 L160,165 L200,150 L240,155 L280,140 L320,148 L360,130 L400,125 L440,135 L480,118 L520,120 L560,110 L600,100 L640,108 L680,90 L720,85 L760,80 L800,72" stroke="#22c55e" stroke-width="2" fill="none"/>
+      </svg>
+
+      <!-- order book -->
+      <div class="grid grid-cols-2 gap-6 mt-6">
+        <div>
+          <div class="text-xs font-semibold uppercase tracking-wider text-emerald-700 mb-2">Bids (buy)</div>
+          <table class="w-full text-sm">
+            <thead><tr class="text-[11px] text-slate-400 uppercase"><th class="text-left py-1">Price</th><th class="text-right">Qty</th><th class="text-right">Total</th></tr></thead>
+            <tbody class="font-mono">
+              <tr><td class="text-emerald-600 py-1">£52.20</td><td class="text-right">45</td><td class="text-right text-slate-500">£2,349</td></tr>
+              <tr><td class="text-emerald-600 py-1">£52.10</td><td class="text-right">120</td><td class="text-right text-slate-500">£6,252</td></tr>
+              <tr><td class="text-emerald-600 py-1">£52.00</td><td class="text-right">280</td><td class="text-right text-slate-500">£14,560</td></tr>
+              <tr><td class="text-emerald-600 py-1">£51.85</td><td class="text-right">90</td><td class="text-right text-slate-500">£4,667</td></tr>
+              <tr><td class="text-emerald-600 py-1">£51.50</td><td class="text-right">150</td><td class="text-right text-slate-500">£7,725</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <div class="text-xs font-semibold uppercase tracking-wider text-rose-700 mb-2">Asks (sell)</div>
+          <table class="w-full text-sm">
+            <thead><tr class="text-[11px] text-slate-400 uppercase"><th class="text-left py-1">Price</th><th class="text-right">Qty</th><th class="text-right">Total</th></tr></thead>
+            <tbody class="font-mono">
+              <tr><td class="text-rose-600 py-1">£52.40</td><td class="text-right">60</td><td class="text-right text-slate-500">£3,144</td></tr>
+              <tr><td class="text-rose-600 py-1">£52.55</td><td class="text-right">110</td><td class="text-right text-slate-500">£5,780</td></tr>
+              <tr><td class="text-rose-600 py-1">£52.70</td><td class="text-right">200</td><td class="text-right text-slate-500">£10,540</td></tr>
+              <tr><td class="text-rose-600 py-1">£52.85</td><td class="text-right">75</td><td class="text-right text-slate-500">£3,963</td></tr>
+              <tr><td class="text-rose-600 py-1">£53.00</td><td class="text-right">320</td><td class="text-right text-slate-500">£16,960</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- trade widget -->
+    <div class="col-span-12 lg:col-span-4 bg-white rounded-2xl ring-soft p-6">
+      <div class="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-lg">
+        <button class="brand-grad text-white py-2 rounded-md text-sm font-semibold">Buy</button>
+        <button class="text-slate-600 py-2 rounded-md text-sm font-semibold">Sell</button>
+      </div>
+
+      <div class="mt-5">
+        <div class="text-xs text-slate-500 mb-1">Limit price</div>
+        <div class="flex items-center border border-slate-200 rounded-lg">
+          <span class="pl-3 text-slate-400">£</span><input value="52.30" class="flex-1 px-2 py-2.5 outline-none font-mono">
+        </div>
+      </div>
+
+      <div class="mt-3">
+        <div class="text-xs text-slate-500 mb-1">Quantity</div>
+        <div class="flex items-center border border-slate-200 rounded-lg">
+          <input value="20" class="flex-1 px-3 py-2.5 outline-none font-mono">
+          <span class="pr-3 text-slate-400 text-xs">tokens</span>
+        </div>
+      </div>
+
+      <div class="mt-3 p-3 bg-cream/60 rounded-lg text-sm space-y-1.5">
+        <div class="flex justify-between"><span class="text-slate-500">Subtotal</span><span class="font-mono">£1,046.00</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Fee 3%</span><span class="font-mono">£31.38</span></div>
+        <div class="flex justify-between font-semibold pt-2 border-t border-slate-200"><span>Total</span><span class="font-mono">£1,077.38</span></div>
+      </div>
+
+      <button class="w-full mt-4 brand-grad text-white py-3 rounded-xl font-semibold">Place buy order</button>
+
+      <div class="mt-6">
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Recent trades</div>
+        <div class="space-y-1.5 text-xs font-mono">
+          <div class="flex justify-between"><span class="text-emerald-600">£52.30</span><span>12</span><span class="text-slate-400">14:23</span></div>
+          <div class="flex justify-between"><span class="text-emerald-600">£52.25</span><span>5</span><span class="text-slate-400">14:21</span></div>
+          <div class="flex justify-between"><span class="text-rose-600">£52.20</span><span>40</span><span class="text-slate-400">14:18</span></div>
+          <div class="flex justify-between"><span class="text-emerald-600">£52.30</span><span>8</span><span class="text-slate-400">14:15</span></div>
+          <div class="flex justify-between"><span class="text-emerald-600">£52.15</span><span>22</span><span class="text-slate-400">14:11</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- =================================================== USER PORTFOLIO / ADMIN =================================================== -->
+<section id="view-portfolio" class="view">
+  <div class="flex items-center justify-between mb-6">
+    <div>
+      <h1 class="font-display text-4xl">My portfolio</h1>
+      <p class="text-slate-500 text-sm mt-1">6 holdings · 4 SPVs · daily rent paid 06:00 UTC</p>
+    </div>
+    <div class="flex gap-2">
+      <button class="px-4 py-2 bg-white border border-slate-200 rounded-lg text-sm">Export CSV</button>
+      <button onclick="go('properties')" class="px-4 py-2 brand-grad text-white rounded-lg text-sm font-semibold">+ Add holding</button>
+    </div>
+  </div>
+
+  <!-- KPIs -->
+  <div class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
+    <div class="stat-card"><div class="text-xs text-slate-500">Total value</div><div class="font-display text-2xl mt-1">£3,820.50</div><div class="text-xs text-emerald-600">▲ 4.7% all-time</div></div>
+    <div class="stat-card"><div class="text-xs text-slate-500">Cost basis</div><div class="font-display text-2xl mt-1">£3,650.00</div></div>
+    <div class="stat-card"><div class="text-xs text-slate-500">Unrealised P/L</div><div class="font-display text-2xl mt-1 text-emerald-600">+£170.50</div></div>
+    <div class="stat-card"><div class="text-xs text-slate-500">Rent YTD</div><div class="font-display text-2xl mt-1">£89.20</div></div>
+    <div class="stat-card"><div class="text-xs text-slate-500">Avg yield</div><div class="font-display text-2xl mt-1">7.21%</div></div>
+  </div>
+
+  <!-- tabs -->
+  <div class="border-b border-slate-200 flex gap-8 text-sm font-medium mb-4">
+    <a class="pb-3 border-b-2 border-coral-500 text-coral-600">Holdings</a>
+    <a class="pb-3 text-slate-500">Open orders (2)</a>
+    <a class="pb-3 text-slate-500">Transactions</a>
+    <a class="pb-3 text-slate-500">Rent history</a>
+    <a class="pb-3 text-slate-500">Tax (SEIS3 · CGT)</a>
+    <a class="pb-3 text-slate-500">Wallet & banking</a>
+    <a class="pb-3 text-slate-500">Settings</a>
+  </div>
+
+  <!-- holdings table -->
+  <div class="bg-white rounded-2xl ring-soft overflow-hidden">
+    <table class="table w-full">
+      <thead><tr><th>Asset</th><th>Tokens</th><th>Avg cost</th><th>Mark</th><th>Value</th><th>P/L</th><th>Yield</th><th>Last rent</th><th></th></tr></thead>
+      <tbody>
+        <tr><td><b>HAYE-01</b><div class="text-xs text-slate-400">Hayes Village</div></td><td>32</td><td class="font-mono">£50.00</td><td class="font-mono">£52.30</td><td class="font-mono">£1,673.60</td><td class="text-emerald-600 font-mono">+£73.60</td><td>6.4%</td><td>£0.18</td><td><button class="text-xs text-coral-600">Trade</button></td></tr>
+        <tr><td><b>BAT-22</b><div class="text-xs text-slate-400">Battersea Power</div></td><td>20</td><td class="font-mono">£74.10</td><td class="font-mono">£74.55</td><td class="font-mono">£1,491.00</td><td class="text-emerald-600 font-mono">+£9.00</td><td>5.8%</td><td>£0.24</td><td><button class="text-xs text-coral-600">Trade</button></td></tr>
+        <tr><td><b>OAK-12</b><div class="text-xs text-slate-400">Oakwood Place</div></td><td>5</td><td class="font-mono">£49.30</td><td class="font-mono">£49.10</td><td class="font-mono">£245.50</td><td class="text-rose-500 font-mono">−£1.00</td><td>7.1%</td><td>£0.10</td><td><button class="text-xs text-coral-600">Trade</button></td></tr>
+        <tr><td><b>SHRD-04</b><div class="text-xs text-slate-400">Shard Residences</div></td><td>3</td><td class="font-mono">£105.00</td><td class="font-mono">£108.10</td><td class="font-mono">£324.30</td><td class="text-emerald-600 font-mono">+£9.30</td><td>4.8%</td><td>£0.07</td><td><button class="text-xs text-coral-600">Trade</button></td></tr>
+        <tr><td><b>BRD-09</b><div class="text-xs text-slate-400">Brindleyplace</div></td><td>2</td><td class="font-mono">£42.00</td><td class="font-mono">£42.20</td><td class="font-mono">£84.40</td><td class="text-emerald-600 font-mono">+£0.40</td><td>7.8%</td><td>£0.05</td><td><button class="text-xs text-coral-600">Trade</button></td></tr>
+        <tr><td><b>RW-15</b><div class="text-xs text-slate-400">Royal Wharf</div></td><td>0.05</td><td class="font-mono">—</td><td class="font-mono">£61.40</td><td class="font-mono">£3.07</td><td class="text-slate-500 font-mono">—</td><td>6.0%</td><td>£0.10</td><td><button class="text-xs text-coral-600">Trade</button></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- wallet + open orders -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
+    <div class="bg-white rounded-2xl ring-soft p-6">
+      <h3 class="font-display text-xl mb-4">Wallet</h3>
+      <div class="flex items-center justify-between p-4 bg-cream/60 rounded-lg">
+        <div>
+          <div class="text-xs text-slate-500">Cash balance</div>
+          <div class="font-display text-3xl">£1,420.00</div>
+        </div>
+        <div class="flex gap-2">
+          <button class="px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm">Withdraw</button>
+          <button class="px-3 py-2 brand-grad text-white rounded-lg text-sm font-semibold">Top up</button>
+        </div>
+      </div>
+      <div class="mt-4 grid grid-cols-2 text-sm gap-3">
+        <div><div class="text-xs text-slate-500">Algorand wallet</div><div class="font-mono text-xs">7HZQ5ABCD…M4XU</div></div>
+        <div><div class="text-xs text-slate-500">Linked bank</div><div>HSBC ····7841</div></div>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-2xl ring-soft p-6">
+      <h3 class="font-display text-xl mb-4">Open orders</h3>
+      <div class="space-y-3">
+        <div class="flex items-center justify-between p-3 border border-slate-100 rounded-lg">
+          <div><span class="chip bg-emerald-50 text-emerald-700">BUY · LIMIT</span><div class="mt-1 text-sm font-semibold">HAYE-01 · 10 @ £51.50</div></div>
+          <button class="text-xs text-rose-500">Cancel</button>
+        </div>
+        <div class="flex items-center justify-between p-3 border border-slate-100 rounded-lg">
+          <div><span class="chip bg-rose-50 text-rose-700">SELL · LIMIT</span><div class="mt-1 text-sm font-semibold">SHRD-04 · 1 @ £110.00</div></div>
+          <button class="text-xs text-rose-500">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- =================================================== KYC =================================================== -->
+<section id="view-kyc" class="view">
+  <div class="max-w-4xl mx-auto">
+    <div class="text-center">
+      <span class="chip brand-grad text-white">FCA REGULATED · AML/CTF · GDPR</span>
+      <h1 class="font-display text-4xl mt-4">Identity verification</h1>
+      <p class="text-slate-500 text-sm mt-2 max-w-md mx-auto">3 minutes. We use Onfido + ComplyCube for AML, sanctions and PEP screening — required for FCA regulated investing.</p>
+    </div>
+
+    <!-- progress -->
+    <div class="flex items-center gap-3 max-w-2xl mx-auto my-10">
+      <div class="step-dot done">✓</div><div class="text-xs font-semibold">Email</div>
+      <div class="progress-line"><span class="fill" style="width:100%"></span></div>
+      <div class="step-dot done">✓</div><div class="text-xs font-semibold">Identity</div>
+      <div class="progress-line"><span class="fill" style="width:100%"></span></div>
+      <div class="step-dot active">3</div><div class="text-xs font-semibold text-coral-600">Address</div>
+      <div class="progress-line"><span class="fill" style="width:0%"></span></div>
+      <div class="step-dot todo">4</div><div class="text-xs font-semibold text-slate-400">Investor type</div>
+      <div class="progress-line"><span class="fill" style="width:0%"></span></div>
+      <div class="step-dot todo">5</div><div class="text-xs font-semibold text-slate-400">Done</div>
+    </div>
+
+    <div class="grid grid-cols-12 gap-6">
+      <!-- left form -->
+      <div class="col-span-12 lg:col-span-7 bg-white rounded-2xl ring-soft p-7">
+        <h2 class="font-display text-2xl">Address verification</h2>
+        <p class="text-sm text-slate-500 mt-1">Upload a utility bill, bank statement or council tax letter dated within the last 3 months.</p>
+
+        <div class="grid grid-cols-2 gap-3 mt-5">
+          <div><div class="text-xs text-slate-500 mb-1">First name</div><input value="Divya" class="w-full border border-slate-200 rounded-lg px-3 py-2.5"></div>
+          <div><div class="text-xs text-slate-500 mb-1">Last name</div><input value="Shah" class="w-full border border-slate-200 rounded-lg px-3 py-2.5"></div>
+          <div class="col-span-2"><div class="text-xs text-slate-500 mb-1">Address line 1</div><input value="14 Princes Gate" class="w-full border border-slate-200 rounded-lg px-3 py-2.5"></div>
+          <div><div class="text-xs text-slate-500 mb-1">City</div><input value="London" class="w-full border border-slate-200 rounded-lg px-3 py-2.5"></div>
+          <div><div class="text-xs text-slate-500 mb-1">Postcode</div><input value="SW7 1QA" class="w-full border border-slate-200 rounded-lg px-3 py-2.5"></div>
+        </div>
+
+        <div class="mt-5 border-2 border-dashed border-slate-200 rounded-xl p-8 text-center bg-cream/30">
+          <div class="w-12 h-12 mx-auto rounded-full bg-coral-50 flex items-center justify-center text-coral-500 text-xl">📎</div>
+          <div class="mt-3 font-semibold">Drop proof of address</div>
+          <div class="text-xs text-slate-500 mt-1">PDF, JPG or PNG · max 10 MB</div>
+          <button class="mt-3 px-4 py-2 bg-white border border-slate-200 rounded-lg text-sm">Browse files</button>
+          <div class="mt-4 text-xs text-emerald-600">✓ utility-bill-mar26.pdf · 412 KB</div>
+        </div>
+
+        <div class="mt-6 flex justify-between">
+          <button class="px-5 py-2.5 text-slate-500 text-sm">← Back</button>
+          <button class="px-6 py-2.5 brand-grad text-white rounded-lg font-semibold">Continue →</button>
+        </div>
+      </div>
+
+      <!-- right info -->
+      <div class="col-span-12 lg:col-span-5 space-y-5">
+        <div class="bg-navy-800 text-white rounded-2xl p-6">
+          <h3 class="font-display text-lg">What we check</h3>
+          <ul class="mt-4 space-y-3 text-sm text-white/80">
+            <li class="flex gap-2"><span class="text-emerald-400">✓</span> Government ID liveness check</li>
+            <li class="flex gap-2"><span class="text-emerald-400">✓</span> Sanctions & PEP screening (Refinitiv)</li>
+            <li class="flex gap-2"><span class="text-emerald-400">✓</span> Source of funds review</li>
+            <li class="flex gap-2"><span class="text-emerald-400">✓</span> Adverse media monitoring</li>
+            <li class="flex gap-2"><span class="text-emerald-400">✓</span> Annual re-screen (per FCA SYSC)</li>
+          </ul>
+        </div>
+        <div class="bg-white rounded-2xl ring-soft p-6">
+          <div class="flex items-center gap-3"><div class="w-10 h-10 bg-cream rounded-full flex items-center justify-center">🔒</div><div><div class="font-semibold">Encrypted end-to-end</div><div class="text-xs text-slate-500">AES-256 at rest, TLS 1.3 in transit</div></div></div>
+        </div>
+        <div class="bg-white rounded-2xl ring-soft p-6">
+          <div class="text-xs text-slate-500">Investor classification</div>
+          <div class="mt-2 font-semibold text-sm">Restricted · Sophisticated · HNW · Certified</div>
+          <p class="text-xs text-slate-500 mt-2">Following identity verification you'll classify your investor type per FCA COBS 4.7.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- =================================================== BUSINESS ADMIN =================================================== -->
+<section id="view-admin" class="view">
+  <div class="grid grid-cols-12 gap-6">
+    <!-- side nav -->
+    <aside class="col-span-12 lg:col-span-2">
+      <div class="bg-white rounded-2xl ring-soft p-3 sticky top-6">
+        <div class="px-3 pt-2 pb-3 text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Business admin</div>
+        <nav class="space-y-1 text-sm">
+          <a class="block px-3 py-2 rounded-lg brand-grad text-white font-semibold">Dashboard</a>
+          <a class="block px-3 py-2 rounded-lg hover:bg-slate-50">Properties</a>
+          <a class="block px-3 py-2 rounded-lg hover:bg-slate-50">SPV registry</a>
+          <a class="block px-3 py-2 rounded-lg hover:bg-slate-50">Token issuance</a>
+          <a class="block px-3 py-2 rounded-lg hover:bg-slate-50">Investors <span class="float-right text-xs bg-coral-100 text-coral-600 px-1.5 rounded">2,517</span></a>
+          <a class="block px-3 py-2 rounded-lg hover:bg-slate-50">KYC queue <span class="float-right text-xs bg-amber-100 text-amber-700 px-1.5 rounded">14</span></a>
+          <a class="block px-3 py-2 rounded-lg hover:bg-slate-50">Marketplace</a>
+          <a class="block px-3 py-2 rounded-lg hover:bg-slate-50">Rent distributions</a>
+          <a class="block px-3 py-2 rounded-lg hover:bg-slate-50">Compliance</a>
+          <a class="block px-3 py-2 rounded-lg hover:bg-slate-50">Audit log</a>
+          <a class="block px-3 py-2 rounded-lg hover:bg-slate-50">Settings</a>
+        </nav>
+        <div class="mt-4 p-3 bg-navy-800 text-white rounded-xl">
+          <div class="text-[10px] uppercase tracking-wider text-white/50">FCA case</div>
+          <div class="text-xs mt-1">FRN application <b>#A-04918</b></div>
+          <div class="text-[10px] text-emerald-400 mt-1">● In progress</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- main -->
+    <div class="col-span-12 lg:col-span-10">
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <h1 class="font-display text-3xl">Business operations</h1>
+          <p class="text-slate-500 text-sm mt-1">All systems nominal · last refresh 14:24 BST</p>
+        </div>
+        <div class="flex gap-2">
+          <button class="px-4 py-2 bg-white border border-slate-200 rounded-lg text-sm">Export</button>
+          <button class="px-4 py-2 brand-grad text-white rounded-lg text-sm font-semibold">+ List property</button>
+        </div>
+      </div>
+
+      <!-- top KPIs -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+        <div class="stat-card"><div class="text-xs text-slate-500">AUM</div><div class="font-display text-2xl mt-1">£4.12M</div><div class="text-xs text-emerald-600">▲ +£182k MTD</div></div>
+        <div class="stat-card"><div class="text-xs text-slate-500">Properties live</div><div class="font-display text-2xl mt-1">12</div><div class="text-xs text-slate-400">3 in pipeline</div></div>
+        <div class="stat-card"><div class="text-xs text-slate-500">Verified investors</div><div class="font-display text-2xl mt-1">2,517</div><div class="text-xs text-emerald-600">+58 this week</div></div>
+        <div class="stat-card"><div class="text-xs text-slate-500">Platform fees MTD</div><div class="font-display text-2xl mt-1">£14,820</div><div class="text-xs text-emerald-600">112% of target</div></div>
+      </div>
+
+      <!-- charts row -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+        <div class="lg:col-span-2 bg-white rounded-2xl ring-soft p-6">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-display text-xl">Trading volume — 30d</h3>
+            <div class="text-sm text-slate-500">£1.46M total · 6% take rate</div>
+          </div>
+          <svg viewBox="0 0 800 220" class="w-full h-52">
+            <g fill="#FF4438">
+              <rect x="10"  y="120" width="22" height="80"  rx="3"/>
+              <rect x="42"  y="100" width="22" height="100" rx="3"/>
+              <rect x="74"  y="135" width="22" height="65"  rx="3"/>
+              <rect x="106" y="80"  width="22" height="120" rx="3"/>
+              <rect x="138" y="60"  width="22" height="140" rx="3"/>
+              <rect x="170" y="95"  width="22" height="105" rx="3"/>
+              <rect x="202" y="70"  width="22" height="130" rx="3"/>
+              <rect x="234" y="45"  width="22" height="155" rx="3"/>
+              <rect x="266" y="90"  width="22" height="110" rx="3"/>
+              <rect x="298" y="55"  width="22" height="145" rx="3"/>
+              <rect x="330" y="75"  width="22" height="125" rx="3"/>
+              <rect x="362" y="40"  width="22" height="160" rx="3"/>
+              <rect x="394" y="65"  width="22" height="135" rx="3"/>
+              <rect x="426" y="25"  width="22" height="175" rx="3"/>
+              <rect x="458" y="50"  width="22" height="150" rx="3"/>
+              <rect x="490" y="35"  width="22" height="165" rx="3"/>
+              <rect x="522" y="60"  width="22" height="140" rx="3"/>
+              <rect x="554" y="20"  width="22" height="180" rx="3"/>
+              <rect x="586" y="45"  width="22" height="155" rx="3"/>
+              <rect x="618" y="15"  width="22" height="185" rx="3"/>
+              <rect x="650" y="35"  width="22" height="165" rx="3"/>
+              <rect x="682" y="50"  width="22" height="150" rx="3"/>
+              <rect x="714" y="10"  width="22" height="190" rx="3"/>
+              <rect x="746" y="30"  width="22" height="170" rx="3"/>
+            </g>
+          </svg>
+        </div>
+
+        <div class="bg-white rounded-2xl ring-soft p-6">
+          <h3 class="font-display text-xl mb-3">Pipeline alerts</h3>
+          <div class="space-y-3 text-sm">
+            <div class="flex gap-3 p-3 bg-amber-50 rounded-lg"><span>⚠️</span><div><div class="font-semibold">14 KYC awaiting review</div><div class="text-xs text-slate-600">SLA: &lt; 24h · 3 close to breach</div></div></div>
+            <div class="flex gap-3 p-3 bg-rose-50 rounded-lg"><span>🔴</span><div><div class="font-semibold">SHRD-04 token supply low</div><div class="text-xs text-slate-600">96% sold · consider top-up</div></div></div>
+            <div class="flex gap-3 p-3 bg-emerald-50 rounded-lg"><span>✅</span><div><div class="font-semibold">Rent distribution settled</div><div class="text-xs text-slate-600">£8,420 paid to 2,517 wallets · 2.4s</div></div></div>
+            <div class="flex gap-3 p-3 bg-slate-50 rounded-lg"><span>📨</span><div><div class="font-semibold">FCA query #A-04918</div><div class="text-xs text-slate-600">Response due 02 May 2026</div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- properties admin table -->
+      <div class="bg-white rounded-2xl ring-soft overflow-hidden mb-6">
+        <div class="flex items-center justify-between p-5 border-b border-slate-100">
+          <h3 class="font-display text-xl">Listed properties</h3>
+          <div class="flex gap-2">
+            <input placeholder="Search SPV / address…" class="px-3 py-2 border border-slate-200 rounded-lg text-sm w-64">
+            <select class="px-3 py-2 border border-slate-200 rounded-lg text-sm"><option>All status</option></select>
+          </div>
+        </div>
+        <table class="table w-full">
+          <thead><tr><th>Asset</th><th>SPV</th><th>Tokens issued</th><th>% sold</th><th>Last price</th><th>24h vol</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody>
+            <tr><td><b>HAYE-01</b><div class="text-xs text-slate-400">Hayes Village</div></td><td class="font-mono text-xs">14572198</td><td>2,760</td><td><div class="flex items-center gap-2"><span>73%</span><div class="w-20 h-1.5 bg-slate-100 rounded"><div class="h-full bg-coral-500 rounded" style="width:73%"></div></div></div></td><td class="font-mono">£52.30</td><td class="font-mono">£18,420</td><td><span class="chip bg-emerald-50 text-emerald-700">Live</span></td><td><button class="text-xs text-coral-600">Manage</button></td></tr>
+            <tr><td><b>BAT-22</b><div class="text-xs text-slate-400">Battersea Power</div></td><td class="font-mono text-xs">14618204</td><td>5,400</td><td><div class="flex items-center gap-2"><span>88%</span><div class="w-20 h-1.5 bg-slate-100 rounded"><div class="h-full bg-coral-500 rounded" style="width:88%"></div></div></div></td><td class="font-mono">£74.55</td><td class="font-mono">£32,110</td><td><span class="chip bg-emerald-50 text-emerald-700">Live</span></td><td><button class="text-xs text-coral-600">Manage</button></td></tr>
+            <tr><td><b>SHRD-04</b><div class="text-xs text-slate-400">Shard Residences</div></td><td class="font-mono text-xs">14702318</td><td>3,200</td><td><div class="flex items-center gap-2"><span>96%</span><div class="w-20 h-1.5 bg-slate-100 rounded"><div class="h-full bg-coral-500 rounded" style="width:96%"></div></div></div></td><td class="font-mono">£108.10</td><td class="font-mono">£41,260</td><td><span class="chip bg-amber-50 text-amber-700">Low supply</span></td><td><button class="text-xs text-coral-600">Top-up</button></td></tr>
+            <tr><td><b>OAK-12</b><div class="text-xs text-slate-400">Oakwood Place</div></td><td class="font-mono text-xs">14801992</td><td>1,800</td><td><div class="flex items-center gap-2"><span>42%</span><div class="w-20 h-1.5 bg-slate-100 rounded"><div class="h-full bg-coral-500 rounded" style="width:42%"></div></div></div></td><td class="font-mono">£49.10</td><td class="font-mono">£8,940</td><td><span class="chip bg-emerald-50 text-emerald-700">Live</span></td><td><button class="text-xs text-coral-600">Manage</button></td></tr>
+            <tr><td><b>BRD-09</b><div class="text-xs text-slate-400">Brindleyplace</div></td><td class="font-mono text-xs">—</td><td>—</td><td>—</td><td class="font-mono">—</td><td class="font-mono">—</td><td><span class="chip bg-slate-100 text-slate-600">Pre-list</span></td><td><button class="text-xs text-coral-600">Review</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- two-up: KYC queue + compliance -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-2xl ring-soft p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-display text-xl">KYC queue</h3>
+            <span class="chip bg-amber-50 text-amber-700">14 pending</span>
+          </div>
+          <div class="space-y-2">
+            <div class="flex items-center gap-3 p-3 hover:bg-slate-50 rounded-lg">
+              <div class="w-9 h-9 rounded-full bg-coral-200 flex items-center justify-center text-xs font-bold">JM</div>
+              <div class="flex-1"><div class="text-sm font-semibold">James Miller</div><div class="text-xs text-slate-500">Tier 2 · UK · sanctions ✓ · PEP ✓</div></div>
+              <button class="px-3 py-1.5 brand-grad text-white text-xs rounded-md font-semibold">Approve</button>
+              <button class="px-3 py-1.5 bg-white border border-slate-200 text-xs rounded-md">Reject</button>
+            </div>
+            <div class="flex items-center gap-3 p-3 hover:bg-slate-50 rounded-lg">
+              <div class="w-9 h-9 rounded-full bg-emerald-200 flex items-center justify-center text-xs font-bold">SO</div>
+              <div class="flex-1"><div class="text-sm font-semibold">Sara Okafor</div><div class="text-xs text-slate-500">Tier 1 · UK · adverse-media ✓</div></div>
+              <button class="px-3 py-1.5 brand-grad text-white text-xs rounded-md font-semibold">Approve</button>
+              <button class="px-3 py-1.5 bg-white border border-slate-200 text-xs rounded-md">Reject</button>
+            </div>
+            <div class="flex items-center gap-3 p-3 hover:bg-slate-50 rounded-lg">
+              <div class="w-9 h-9 rounded-full bg-amber-200 flex items-center justify-center text-xs font-bold">RP</div>
+              <div class="flex-1"><div class="text-sm font-semibold">Raj Patel <span class="chip bg-amber-100 text-amber-700 ml-1">PEP hit</span></div><div class="text-xs text-slate-500">Manual review required · escalated</div></div>
+              <button class="px-3 py-1.5 bg-white border border-slate-200 text-xs rounded-md">Open case</button>
+            </div>
+            <div class="flex items-center gap-3 p-3 hover:bg-slate-50 rounded-lg">
+              <div class="w-9 h-9 rounded-full bg-blue-200 flex items-center justify-center text-xs font-bold">EC</div>
+              <div class="flex-1"><div class="text-sm font-semibold">Eric Chen</div><div class="text-xs text-slate-500">Tier 2 · HK · enhanced DD complete</div></div>
+              <button class="px-3 py-1.5 brand-grad text-white text-xs rounded-md font-semibold">Approve</button>
+              <button class="px-3 py-1.5 bg-white border border-slate-200 text-xs rounded-md">Reject</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl ring-soft p-6">
+          <h3 class="font-display text-xl mb-4">Compliance & SLAs</h3>
+          <div class="space-y-4">
+            <div>
+              <div class="flex justify-between text-sm mb-1"><span class="font-semibold">FCA case A-04918</span><span class="text-emerald-600">on track</span></div>
+              <div class="h-2 bg-slate-100 rounded"><div class="h-full bg-emerald-500 rounded" style="width:62%"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between text-sm mb-1"><span class="font-semibold">AML transaction monitoring</span><span class="text-emerald-600">100%</span></div>
+              <div class="h-2 bg-slate-100 rounded"><div class="h-full bg-emerald-500 rounded" style="width:100%"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between text-sm mb-1"><span class="font-semibold">Annual KYC re-screen</span><span class="text-amber-600">87%</span></div>
+              <div class="h-2 bg-slate-100 rounded"><div class="h-full bg-amber-500 rounded" style="width:87%"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between text-sm mb-1"><span class="font-semibold">SPV financial filings</span><span class="text-emerald-600">all current</span></div>
+              <div class="h-2 bg-slate-100 rounded"><div class="h-full bg-emerald-500 rounded" style="width:100%"></div></div>
+            </div>
+          </div>
+
+          <div class="mt-6 grid grid-cols-3 gap-2 text-center">
+            <div class="p-3 bg-cream/60 rounded-lg"><div class="text-[10px] text-slate-500 uppercase">Suspicious tx</div><div class="font-display text-xl">0</div></div>
+            <div class="p-3 bg-cream/60 rounded-lg"><div class="text-[10px] text-slate-500 uppercase">SAR filed</div><div class="font-display text-xl">2</div></div>
+            <div class="p-3 bg-cream/60 rounded-lg"><div class="text-[10px] text-slate-500 uppercase">Audit log entries</div><div class="font-display text-xl">14.2k</div></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+</div><!-- /app-container -->
+
+</main>
+
+<!-- footer -->
+<footer class="bg-navy-900 text-white/60 mt-16">
+  <div class="max-w-7xl mx-auto px-6 py-10 grid grid-cols-2 md:grid-cols-5 gap-6 text-xs">
+    <div class="col-span-2">
+      <div class="font-display text-xl"><span class="text-coral-500">Get</span><span class="text-white">Domus</span></div>
+      <p class="mt-2 text-white/50 max-w-xs">Building wealth together — one property at a time. Fractional UK property ownership on the Algorand blockchain.</p>
+      <div class="mt-3 text-[10px] text-white/40">© 2026 GetDomus Ltd · Company No. 14572100 · FRN application pending</div>
+    </div>
+    <div><div class="font-semibold text-white mb-2">Platform</div><div class="space-y-1"><div>Properties</div><div>Marketplace</div><div>Portfolio</div><div>Mobile app</div></div></div>
+    <div><div class="font-semibold text-white mb-2">Company</div><div class="space-y-1"><div>About</div><div>Team</div><div>Careers</div><div>Press</div></div></div>
+    <div><div class="font-semibold text-white mb-2">Legal</div><div class="space-y-1"><div>Risk warning</div><div>Terms of service</div><div>Privacy & cookies</div><div>Complaints</div></div></div>
+  </div>
+  <div class="border-t border-white/5 py-4 text-center text-[10px] text-white/40">
+    Capital at risk. The value of investments can go down as well as up. GetDomus is engaging with the FCA under its tokenisation framework (14 Oct 2025).
+  </div>
+</footer>
+
+<script>
+  const PUBLIC_VIEWS = ['landing','login','register'];
+  const FULLSCREEN_VIEWS = ['login','register']; // no header, no app container
+
+  function setShell(view){
+    const isPublic = PUBLIC_VIEWS.includes(view);
+    const isFull   = FULLSCREEN_VIEWS.includes(view);
+    document.getElementById('nav-public').style.display  = isPublic && !isFull ? '' : 'none';
+    document.getElementById('nav-private').style.display = !isPublic ? '' : 'none';
+    document.getElementById('app-container').style.display = !isPublic ? '' : 'none';
+    document.getElementById('view-landing').style.display = view==='landing' ? '' : 'none';
+    document.getElementById('view-login').style.display    = view==='login'    ? '' : 'none';
+    document.getElementById('view-register').style.display = view==='register' ? '' : 'none';
+  }
+
+  function go(view){
+    setShell(view);
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+    const target = document.getElementById('view-'+view);
+    if (target) target.classList.add('active');
+    if (!PUBLIC_VIEWS.includes(view)) {
+      document.querySelectorAll('.nav-link').forEach(n=>n.classList.remove('active'));
+      document.querySelector(`.nav-link[data-nav="${view}"]`)?.classList.add('active');
+    }
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+
+  function login(){ go('home'); }
+  function logout(){ go('landing'); }
+
+  function settleOrder(){
+    const btn = event.target;
+    btn.textContent = 'Signing on Algorand…';
+    btn.disabled = true;
+    btn.style.opacity = .7;
+    setTimeout(()=>{
+      document.getElementById('settle-status').classList.remove('hidden');
+      btn.textContent = '✓ Settled';
+    }, 1600);
+  }
+
+  // start on public landing
+  go('landing');
+</script>
+</body>
+</html>
