@@ -1847,17 +1847,17 @@
       <div class="bg-white rounded-2xl ring-soft p-3 sticky top-6">
         <div class="px-3 pt-2 pb-3 text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Business admin</div>
         <nav class="space-y-1 text-sm">
-          <a class="block px-3 py-2 rounded-lg brand-grad text-white font-semibold">Dashboard</a>
-          <a class="block px-3 py-2 rounded-lg hover:bg-slate-50">Properties</a>
-          <a class="block px-3 py-2 rounded-lg hover:bg-slate-50">SPV registry</a>
-          <a class="block px-3 py-2 rounded-lg hover:bg-slate-50">Token issuance</a>
-          <a class="block px-3 py-2 rounded-lg hover:bg-slate-50">Investors <span class="float-right text-xs bg-coral-100 text-coral-600 px-1.5 rounded">2,517</span></a>
-          <a class="block px-3 py-2 rounded-lg hover:bg-slate-50">KYC queue <span class="float-right text-xs bg-amber-100 text-amber-700 px-1.5 rounded">14</span></a>
-          <a class="block px-3 py-2 rounded-lg hover:bg-slate-50">Marketplace</a>
-          <a class="block px-3 py-2 rounded-lg hover:bg-slate-50">Rent distributions</a>
-          <a class="block px-3 py-2 rounded-lg hover:bg-slate-50">Compliance</a>
-          <a class="block px-3 py-2 rounded-lg hover:bg-slate-50">Audit log</a>
-          <a class="block px-3 py-2 rounded-lg hover:bg-slate-50">Settings</a>
+          <a data-admin-nav="dashboard" onclick="goAdmin('dashboard')" class="admin-nav-link cursor-pointer block px-3 py-2 rounded-lg brand-grad text-white font-semibold">Dashboard</a>
+          <a data-admin-nav="spv" onclick="goAdmin('spv')" class="admin-nav-link cursor-pointer block px-3 py-2 rounded-lg hover:bg-slate-50">Properties</a>
+          <a data-admin-nav="spv" onclick="goAdmin('spv')" class="admin-nav-link cursor-pointer block px-3 py-2 rounded-lg hover:bg-slate-50">SPV registry</a>
+          <a data-admin-nav="kpis" onclick="goAdmin('kpis')" class="admin-nav-link cursor-pointer block px-3 py-2 rounded-lg hover:bg-slate-50">Token issuance</a>
+          <a data-admin-nav="kpis" onclick="goAdmin('kpis')" class="admin-nav-link cursor-pointer block px-3 py-2 rounded-lg hover:bg-slate-50">Investors <span class="float-right text-xs bg-coral-100 text-coral-600 px-1.5 rounded">2,517</span></a>
+          <a data-admin-nav="kyc" onclick="goAdmin('kyc')" class="admin-nav-link cursor-pointer block px-3 py-2 rounded-lg hover:bg-slate-50">KYC queue <span class="float-right text-xs bg-amber-100 text-amber-700 px-1.5 rounded">14</span></a>
+          <a data-admin-nav="kpis" onclick="goAdmin('kpis')" class="admin-nav-link cursor-pointer block px-3 py-2 rounded-lg hover:bg-slate-50">Marketplace</a>
+          <a data-admin-nav="kpis" onclick="goAdmin('kpis')" class="admin-nav-link cursor-pointer block px-3 py-2 rounded-lg hover:bg-slate-50">Rent distributions</a>
+          <a data-admin-nav="compliance" onclick="goAdmin('compliance')" class="admin-nav-link cursor-pointer block px-3 py-2 rounded-lg hover:bg-slate-50">Compliance</a>
+          <a data-admin-nav="compliance" onclick="goAdmin('compliance')" class="admin-nav-link cursor-pointer block px-3 py-2 rounded-lg hover:bg-slate-50">Audit log</a>
+          <a data-admin-nav="dashboard" onclick="goAdmin('dashboard')" class="admin-nav-link cursor-pointer block px-3 py-2 rounded-lg hover:bg-slate-50">Settings</a>
         </nav>
         <div class="mt-4 p-3 bg-navy-800 text-white rounded-xl">
           <div class="text-[10px] uppercase tracking-wider text-white/50">FCA case</div>
@@ -1881,7 +1881,7 @@
       </div>
 
       <!-- top KPIs -->
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+      <div id="admin-section-kpis" class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
         <div class="stat-card"><div class="text-xs text-slate-500">AUM</div><div class="font-display text-2xl mt-1">£4.12M</div><div class="text-xs text-emerald-600">▲ +£182k MTD</div></div>
         <div class="stat-card"><div class="text-xs text-slate-500">Properties live</div><div class="font-display text-2xl mt-1">12</div><div class="text-xs text-slate-400">3 in pipeline</div></div>
         <div class="stat-card"><div class="text-xs text-slate-500">Verified investors</div><div class="font-display text-2xl mt-1">2,517</div><div class="text-xs text-emerald-600">+58 this week</div></div>
@@ -1889,7 +1889,7 @@
       </div>
 
       <!-- charts row -->
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+      <div id="admin-section-dashboard-charts" class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
         <div class="lg:col-span-2 bg-white rounded-2xl ring-soft p-6">
           <div class="flex items-center justify-between mb-3">
             <h3 class="font-display text-xl">Trading volume — 30d</h3>
@@ -1937,7 +1937,7 @@
       </div>
 
       <!-- properties admin table -->
-      <div class="bg-white rounded-2xl ring-soft overflow-hidden mb-6">
+      <div id="admin-section-spv" class="bg-white rounded-2xl ring-soft overflow-hidden mb-6">
         <div class="flex items-center justify-between p-5 border-b border-slate-100">
           <h3 class="font-display text-xl">Listed properties</h3>
           <div class="flex gap-2">
@@ -1959,7 +1959,7 @@
 
       <!-- two-up: KYC queue + compliance -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div class="bg-white rounded-2xl ring-soft p-6">
+        <div id="admin-section-kyc" class="bg-white rounded-2xl ring-soft p-6">
           <div class="flex items-center justify-between mb-4">
             <h3 class="font-display text-xl">KYC queue</h3>
             <span class="chip bg-amber-50 text-amber-700">14 pending</span>
@@ -1991,7 +1991,7 @@
           </div>
         </div>
 
-        <div class="bg-white rounded-2xl ring-soft p-6">
+        <div id="admin-section-compliance" class="bg-white rounded-2xl ring-soft p-6">
           <h3 class="font-display text-xl mb-4">Compliance & SLAs</h3>
           <div class="space-y-4">
             <div>
@@ -2074,6 +2074,38 @@
 
   function login(){ go('home'); }
   function logout(){ go('landing'); }
+
+  // Admin sidebar navigation
+  const ADMIN_SECTION_MAP = {
+    dashboard: ['admin-section-kpis','admin-section-dashboard-charts','admin-section-spv','admin-section-kyc','admin-section-compliance'],
+    kpis:       ['admin-section-kpis','admin-section-dashboard-charts'],
+    spv:        ['admin-section-spv'],
+    kyc:        ['admin-section-kyc'],
+    compliance: ['admin-section-compliance'],
+  };
+
+  function goAdmin(section){
+    const allSections = ['admin-section-kpis','admin-section-dashboard-charts','admin-section-spv','admin-section-kyc','admin-section-compliance'];
+    allSections.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = 'none';
+    });
+    const show = ADMIN_SECTION_MAP[section] || ADMIN_SECTION_MAP['dashboard'];
+    show.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = '';
+    });
+    document.querySelectorAll('.admin-nav-link').forEach(a => {
+      const isActive = a.getAttribute('data-admin-nav') === section;
+      if (isActive) {
+        a.classList.add('brand-grad','text-white','font-semibold');
+        a.classList.remove('hover:bg-slate-50','text-ink');
+      } else {
+        a.classList.remove('brand-grad','text-white','font-semibold');
+        a.classList.add('hover:bg-slate-50');
+      }
+    });
+  }
 
   function settleOrder(){
     const btn = event.target;
